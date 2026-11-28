@@ -11,7 +11,11 @@ const errorHandlingMiddleware = (
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
 
-  if (err.name === 'MongoServerError') {
+  if (
+    err.name === 'MongoServerError' &&
+    (err as any).code === 11000 &&
+    err.keyValue
+  ) {
     const field = Object.keys(err.keyValue)[0];
     if (field === 'mobile') {
       res.status(409).json({
@@ -30,9 +34,13 @@ const errorHandlingMiddleware = (
       .status(err.statusCode)
       .json({ errors: err.status, message: err.message });
   } else {
+    const isServerError = err.statusCode >= 500;
     res.status(err.statusCode).json({
       status: err.status,
-      message: err.message,
+      message:
+        isServerError && process.env.NODE_ENV === 'production'
+          ? 'Internal server error'
+          : err.message,
     });
   }
 };

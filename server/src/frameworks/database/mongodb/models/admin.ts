@@ -8,7 +8,7 @@ const adminSchema = new Schema({
     unique: true,
     lowercase: true,
     match: [
-      /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
+      /^[\w.+%-]+@[\w.-]+\.[A-Za-z]{2,}$/,
       'Please enter a valid email',
     ],
   },

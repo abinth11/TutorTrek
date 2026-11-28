@@ -38,6 +38,7 @@ export const getDiscussionsByLessonU = async (
 
 export const editDiscussionU = async (
   discussionId: string,
+  userId: string | undefined,
   message: string,
   discussionDbRepository: ReturnType<DiscussionDbInterface>
 ) => {
@@ -47,7 +48,17 @@ export const editDiscussionU = async (
       HttpStatusCodes.BAD_REQUEST
     );
   }
-  message = message.trim();
+  const existing = await discussionDbRepository.getDiscussionById(discussionId);
+  if (!existing) {
+    throw new AppError('Discussion not found', HttpStatusCodes.NOT_FOUND);
+  }
+  if (!userId || existing.studentId.toString() !== userId) {
+    throw new AppError(
+      'You are not authorized to edit this discussion',
+      HttpStatusCodes.FORBIDDEN
+    );
+  }
+  message = (message ?? '').trim();
   if (!message) {
     throw new AppError(
       'Please provide a valid message',
@@ -59,12 +70,23 @@ export const editDiscussionU = async (
 
 export const deleteDiscussionByIdU = async (
   discussionId: string,
+  userId: string | undefined,
   discussionDbRepository: ReturnType<DiscussionDbInterface>
 ) => {
   if (!discussionId) {
     throw new AppError(
       'Please provide a discussion id',
       HttpStatusCodes.BAD_REQUEST
+    );
+  }
+  const existing = await discussionDbRepository.getDiscussionById(discussionId);
+  if (!existing) {
+    throw new AppError('Discussion not found', HttpStatusCodes.NOT_FOUND);
+  }
+  if (!userId || existing.studentId.toString() !== userId) {
+    throw new AppError(
+      'You are not authorized to delete this discussion',
+      HttpStatusCodes.FORBIDDEN
     );
   }
   await discussionDbRepository.deleteDiscussionById(discussionId);
@@ -72,7 +94,8 @@ export const deleteDiscussionByIdU = async (
 
 export const replyDiscussionU = async (
   discussionId: string,
-  reply: { studentId: string; message: string },
+  userId: string | undefined,
+  reply: { studentId?: string; message: string },
   discussionDbRepository: ReturnType<DiscussionDbInterface>
 ) => {
   if (!discussionId) {
@@ -81,13 +104,19 @@ export const replyDiscussionU = async (
       HttpStatusCodes.BAD_REQUEST
     );
   }
-  if (!reply) {
+  if (!userId) {
+    throw new AppError('User not found', HttpStatusCodes.UNAUTHORIZED);
+  }
+  if (!reply || !reply.message?.trim()) {
     throw new AppError(
       'Please provide valid data',
       HttpStatusCodes.BAD_REQUEST
     );
   }
-  await discussionDbRepository.replyDiscussion(discussionId, reply);
+  await discussionDbRepository.replyDiscussion(discussionId, {
+    studentId: userId,
+    message: reply.message.trim()
+  });
 };
 
 export const getRepliesByDiscussionIdU = async (

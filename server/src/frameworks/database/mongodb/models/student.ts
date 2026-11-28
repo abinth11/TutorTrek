@@ -51,7 +51,7 @@ const studentSchema = new Schema<IStudent>({
     unique: true,
     lowercase: true,
     match: [
-      /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
+      /^[\w.+%-]+@[\w.-]+\.[A-Za-z]{2,}$/,
       'Please enter a valid email'
     ]
   },
@@ -74,6 +74,12 @@ const studentSchema = new Schema<IStudent>({
     required: true,
     default: []
   },
+  coursesEnrolled: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Course'
+    }
+  ],
   password: {
     type: String,
     required: function (this: IStudent) {

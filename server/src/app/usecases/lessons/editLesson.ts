@@ -7,10 +7,14 @@ import { LessonDbRepositoryInterface } from '@src/app/repositories/lessonDbRepos
 import * as ffprobePath from 'ffprobe-static';
 import ffmpeg from 'fluent-ffmpeg';
 import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import crypto from 'crypto';
 
 export const editLessonsU = async (
   media: Express.Multer.File[] | undefined,
   lessonId: string,
+  instructorId: string | undefined,
   lesson: CreateLessonInterface,
   lessonDbRepository: ReturnType<LessonDbRepositoryInterface>,
   cloudService: ReturnType<CloudServiceInterface>,
@@ -19,51 +23,87 @@ export const editLessonsU = async (
   if (!lesson) {
     throw new AppError('Data is not provided', HttpStatusCodes.BAD_REQUEST);
   }
+  if (!instructorId) {
+    throw new AppError(
+      'Please provide an instructor id',
+      HttpStatusCodes.BAD_REQUEST
+    );
+  }
   let isStudyMaterialUpdated = false,
     isLessonVideoUpdated = false;
   const oldLesson = await lessonDbRepository.getLessonById(lessonId);
-  if (media?.length) {
-    const videoFile = media[0];
-    const tempFilePath = './temp_video.mp4';
-    fs.writeFileSync(tempFilePath, videoFile.buffer);
-    const getVideoDuration = () =>
-      new Promise<string>((resolve, reject) => {
-        ffmpeg(tempFilePath)
-          .setFfprobePath(ffprobePath.path)
-          .ffprobe((err: Error | null, data: any) => {
-            fs.unlinkSync(tempFilePath);
-            if (err) {
-              console.error('Error while probing the video:', err);
-              reject(err);
-            }
-            const duration: string = data.format.duration;
-            resolve(duration);
-          });
-      });
+  if (!oldLesson) {
+    throw new AppError('Lesson not found', HttpStatusCodes.NOT_FOUND);
+  }
+  if (oldLesson.instructorId.toString() !== instructorId) {
+    throw new AppError(
+      'You are not authorized to edit this lesson',
+      HttpStatusCodes.FORBIDDEN
+    );
+  }
 
-    try {
-      const videoDuration = await getVideoDuration();
-      lesson.duration = parseFloat(videoDuration);
-    } catch (error) {
-      console.error('Error while getting video duration:', error);
+  if (media?.length) {
+    const videoFile = media.find((f) => f.mimetype?.startsWith('video/'));
+    if (videoFile) {
+      const tempFilePath = path.join(
+        os.tmpdir(),
+        `tutortrek-${crypto.randomUUID()}.mp4`
+      );
+      fs.writeFileSync(tempFilePath, videoFile.buffer);
+      const getVideoDuration = () =>
+        new Promise<string>((resolve, reject) => {
+          ffmpeg(tempFilePath)
+            .setFfprobePath(ffprobePath.path)
+            .ffprobe((err: Error | null, data: any) => {
+              try {
+                if (fs.existsSync(tempFilePath)) fs.unlinkSync(tempFilePath);
+              } catch {
+                // ignore cleanup errors
+              }
+              if (err) {
+                console.error('Error while probing the video:', err);
+                return reject(err);
+              }
+              const duration: string = String(data?.format?.duration ?? 0);
+              resolve(duration);
+            });
+        });
+
+      try {
+        const videoDuration = await getVideoDuration();
+        lesson.duration = parseFloat(videoDuration) || oldLesson.duration;
+      } catch (error) {
+        console.error('Error while getting video duration:', error);
+      }
     }
   }
-  lesson.media=[]
+
+  const existingMedia = Array.isArray(oldLesson.media)
+    ? oldLesson.media.map((m) => ({ key: m.key, name: m.name }))
+    : [];
+  const nextMedia = [...existingMedia];
+
   if (media && media.length > 0) {
     const uploadPromises = media.map(async (file) => {
       if (file.mimetype === 'application/pdf') {
         const studyMaterial = await cloudService.upload(file);
-        lesson.media.push(studyMaterial);
+        const idx = nextMedia.findIndex((m) => m.name === 'materialFile');
+        if (idx >= 0) nextMedia[idx] = studyMaterial;
+        else nextMedia.push(studyMaterial);
         isStudyMaterialUpdated = true;
       } else {
         const lessonVideo = await cloudService.upload(file);
-        lesson.media.push(lessonVideo);
+        const idx = nextMedia.findIndex((m) => m.name === 'lessonVideo');
+        if (idx >= 0) nextMedia[idx] = lessonVideo;
+        else nextMedia.push(lessonVideo);
         isLessonVideoUpdated = true;
       }
     });
 
     await Promise.all(uploadPromises);
   }
+  lesson.media = nextMedia;
+
   const response = await lessonDbRepository.editLesson(lessonId, lesson);
   if (!response) {
     throw new AppError('Failed to edit lesson', HttpStatusCodes.BAD_REQUEST);
@@ -71,16 +111,20 @@ export const editLessonsU = async (
   await quizDbRepository.editQuiz(lessonId, { questions: lesson.questions });
   if (response) {
     if (isLessonVideoUpdated && oldLesson?.media) {
-      const videoObject = response.media.find(
+      const videoObject = oldLesson.media.find(
         (item) => item.name === 'lessonVideo'
       );
-      await cloudService.removeFile(videoObject?.key ?? '');
+      if (videoObject?.key && !videoObject.key.startsWith('http')) {
+        await cloudService.removeFile(videoObject.key);
+      }
     }
     if (isStudyMaterialUpdated && oldLesson?.media) {
-      const materialObject = response.media.find(
+      const materialObject = oldLesson.media.find(
         (item) => item.name === 'materialFile'
       );
-      await cloudService.removeFile(materialObject?.key ?? '');
+      if (materialObject?.key && !materialObject.key.startsWith('http')) {
+        await cloudService.removeFile(materialObject.key);
+      }
     }
   }
 };

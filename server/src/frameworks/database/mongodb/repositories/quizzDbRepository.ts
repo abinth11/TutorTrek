@@ -8,7 +8,7 @@ export const quizRepositoryMongodb = () => {
   const getQuizByLessonId = async (lessonId: string) => {
     const quiz: QuizInterface | null = await Quiz.findOne({
       lessonId: new mongoose.Types.ObjectId(lessonId)
-    });
+    }).lean();
     return quiz;
   };
 

@@ -41,13 +41,13 @@ expressConfig(app);
 //* routes for each endpoint
 routes(app, redisClient);
 
-//* handles server side errors
-app.use(errorHandlingMiddleware);
-
 //* catch 404 and forward to error handler
 app.all('*', (req, res, next: NextFunction) => {
   next(new AppError('Not found', 404));
 });
+
+//* handles server side errors
+app.use(errorHandlingMiddleware);
 
 //* starting the server with server config
 serverConfig(server).startServer();

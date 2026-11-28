@@ -56,7 +56,7 @@ export const updateProfileU = async (
   if (!id) {
     throw new AppError('Invalid instructor', HttpStatusCodes.BAD_REQUEST);
   }
-  if (Object.keys(instructorInfo).length === 0) {
+  if (Object.keys(instructorInfo).length === 0 && !profilePic) {
     throw new AppError(
       'At least update a single field',
       HttpStatusCodes.BAD_REQUEST
@@ -85,8 +85,8 @@ export const getStudentsForInstructorsU = async (
   );
   await Promise.all(
     students.map(async (student) => {
-      if (student.profilePic.key) {
-        student.profileUrl = ""
+      if (student.profilePic?.key) {
+        student.profileUrl = '';
         student.profileUrl = await cloudService.getFile(student.profilePic.key);
       }
     })

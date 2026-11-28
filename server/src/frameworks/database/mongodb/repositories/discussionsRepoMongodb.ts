@@ -46,6 +46,10 @@ export const discussionRepositoryMongoDb = () => {
     return discussionsWithUserDetails;
   };
 
+  const getDiscussionById = async (id: string) => {
+    return await Discussions.findById(new mongoose.Types.ObjectId(id));
+  };
+
   const editDiscussion = async (id: string, message: string) => {
     await Discussions.updateOne(
       { _id: new mongoose.Types.ObjectId(id) },
@@ -126,6 +130,7 @@ export const discussionRepositoryMongoDb = () => {
 
   return {
     addDiscussion,
+    getDiscussionById,
     getDiscussionsByLesson,
     editDiscussion,
     deleteDiscussionById,
