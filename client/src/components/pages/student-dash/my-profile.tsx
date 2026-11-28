@@ -3,20 +3,21 @@ import ProfileForm from "./profile-from";
 import ChangePasswordForm from "./chage-password-form";
 import { fetchStudentData } from "../../../redux/reducers/studentSlice";
 import { useDispatch } from "react-redux";
-import { FiEdit } from "react-icons/fi";
 
 const MyProfile: React.FC = () => {
   const dispatch = useDispatch();
-  // const [editMode, setEditMode] = useState(false);
-  // const [editType, setEditType] = useState("");
   const [editState, setEditState] = useState({ mode: false, type: "" });
 
   useEffect(() => {
     dispatch(fetchStudentData());
   }, [dispatch]);
 
-  const handleEditClick = (type: string) => {
-    setEditState({ mode: true, type: type });
+  const toggleEdit = (type: string) => {
+    setEditState((prev) =>
+      prev.mode && prev.type === type
+        ? { mode: false, type: "" }
+        : { mode: true, type }
+    );
   };
 
   const handleEditModeClose = () => {
@@ -24,55 +25,60 @@ const MyProfile: React.FC = () => {
   };
 
   return (
-    <div className='w-full flex justify-center items-center'>
-      <div className='w-11/12'>
-        <div>
-          <div className='pt-5 pb-6 w-full'>
-            <h2 className='text-3xl font-semibold text-customFontColorBlack'>
-              Edit profile info
+    <div className='space-y-6'>
+      <div>
+        <h1 className='text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F]'>
+          Profile &amp; Security
+        </h1>
+        <p className='mt-1 text-[15px] text-[#6E6E73]'>
+          Manage your personal information and account password.
+        </p>
+      </div>
+
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-12 items-start'>
+        <div className='lg:col-span-7 rounded-2xl bg-white border border-black/[0.06] overflow-hidden'>
+          <div className='flex items-center justify-between border-b border-black/[0.06] px-6 py-4'>
+            <h2 className='text-[16px] font-semibold text-[#1D1D1F]'>
+              Account Information
             </h2>
+            <button
+              type='button'
+              onClick={() => toggleEdit("account")}
+              className='rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#0071E3] hover:bg-[#0071E3]/10 transition-colors'
+            >
+              {editState.mode && editState.type === "account"
+                ? "Cancel"
+                : "Edit"}
+            </button>
+          </div>
+          <div className='p-6'>
+            <ProfileForm
+              editMode={editState.mode && editState.type === "account"}
+              setEditMode={handleEditModeClose}
+            />
           </div>
         </div>
-        <div className='flex flex-col md:flex-row gap-x-10 h-full pb-10'>
-          <div className='border md:w-7/12 w-full h-full rounded-md bg-white border-gray-300'>
-            <div className='flex justify-between'>
-              <h3 className='pl-5 pt-5 text-lg text-customFontColorBlack font-semibold'>
-                Account Info
-              </h3>
-              <div>
-                <button
-                  className='p-5'
-                  onClick={() => handleEditClick("account")}
-                >
-                  <FiEdit className='text-customFontColorBlack text-lg' />
-                </button>
-              </div>
-            </div>
-            <div className='p-6'>
-              <ProfileForm
-                editMode={editState.mode && editState.type === "account"}
-                setEditMode={handleEditModeClose}
-              />
-            </div>
+
+        <div className='lg:col-span-5 rounded-2xl bg-white border border-black/[0.06] overflow-hidden'>
+          <div className='flex items-center justify-between border-b border-black/[0.06] px-6 py-4'>
+            <h2 className='text-[16px] font-semibold text-[#1D1D1F]'>
+              Password
+            </h2>
+            <button
+              type='button'
+              onClick={() => toggleEdit("password")}
+              className='rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#0071E3] hover:bg-[#0071E3]/10 transition-colors'
+            >
+              {editState.mode && editState.type === "password"
+                ? "Cancel"
+                : "Change"}
+            </button>
           </div>
-          <div className='border my-7 md:mt-0 pt-5 pb-10 md:w-5/12 w-full h-full rounded-md bg-white border-gray-300'>
-            <div className='flex justify-between'>
-              <h3 className='pl-5 text-lg text-customFontColorBlack font-semibold'>
-                Change password
-              </h3>
-              <button
-                className='pr-3'
-                onClick={() => handleEditClick("password")}
-              >
-                <FiEdit className='text-customFontColorBlack text-lg' />
-              </button>
-            </div>
-            <div className='p-6'>
-              <ChangePasswordForm
-                editMode={editState.mode && editState.type === "password"}
-                setEditMode={handleEditModeClose}
-              />
-            </div>
+          <div className='p-6'>
+            <ChangePasswordForm
+              editMode={editState.mode && editState.type === "password"}
+              setEditMode={handleEditModeClose}
+            />
           </div>
         </div>
       </div>

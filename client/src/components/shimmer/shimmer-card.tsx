@@ -1,34 +1,16 @@
 import React from "react";
-import {
-  Card,
-  CardHeader,
-  CardBody,
-  Typography,
-} from "@material-tailwind/react";
 
-const ShimmerCard = () => {
+const ShimmerCard: React.FC = () => {
   return (
-    <div className='w-[18.5rem] p-5 overflow-hidden hover:shadow-md hover:border animate-pulse'>
-      <div className='relative'>
-        <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-[12rem] w-full rounded'></div>
-      </div>
-      <div className='pt-4'>
-        <div className='mb-3'>
-          <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-6 w-1/2 mb-2 rounded'></div>
-        </div>
-        <div className='space-y-2'>
-          <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-4 w-3/4 rounded'></div>
-          <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-4 w-5/6 rounded'></div>
-          <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-4 w-1/2 rounded'></div>
-        </div>
-        <div className='mt-4 flex justify-between items-center'>
-          <div className='group'>
-            <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-4 w-1/4 rounded'></div>
-          </div>
-          <div className='flex items-center gap-1.5'>
-            <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-4 w-6 rounded'></div>
-            <div className='bg-gradient-to-r from-gray-300 to-gray-100 h-4 w-8 rounded'></div>
-          </div>
+    <div className='rounded-2xl bg-white border border-black/[0.06] overflow-hidden animate-pulse'>
+      <div className='aspect-[16/10] w-full bg-black/[0.06]' />
+      <div className='p-5 space-y-3'>
+        <div className='h-3 w-28 rounded bg-black/[0.05]' />
+        <div className='h-4 w-4/5 rounded bg-black/[0.07]' />
+        <div className='h-3.5 w-full rounded bg-black/[0.05]' />
+        <div className='pt-4 flex items-center justify-between border-t border-black/[0.05]'>
+          <div className='h-4 w-16 rounded bg-black/[0.07]' />
+          <div className='h-4 w-10 rounded bg-black/[0.05]' />
         </div>
       </div>
     </div>

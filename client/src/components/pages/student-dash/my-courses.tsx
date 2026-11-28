@@ -5,70 +5,75 @@ import { toast } from "react-toastify";
 import { CourseInterface } from "../../../types/course";
 import { Link } from "react-router-dom";
 import ProfileCardShimmer from "../../shimmer/profile-card-shimmer";
-type Props = {};
 
-const MyCourses: React.FC = (props: Props) => {
-  const [courses, setCourse] = useState<CourseInterface[] | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-  const fetchCourses = async () => {
-    try {
-      setLoading(true);
-      const response = await getCourseByStudent();
-      setCourse(response.data);
-      setTimeout(() => {
-        setLoading(false);
-      }, 1000);
-    } catch (error: any) {
-      setLoading(false);
-      toast.error(error?.data?.message || "Failed to load courses", {
-        position: toast.POSITION.BOTTOM_RIGHT,
-      });
-    }
-  };
+const MyCourses: React.FC = () => {
+  const [courses, setCourse] = useState<CourseInterface[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
   useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await getCourseByStudent();
+        setCourse(Array.isArray(response?.data) ? response.data : []);
+      } catch (error: any) {
+        toast.error(error?.data?.message || "Failed to load courses", {
+          position: toast.POSITION.BOTTOM_RIGHT,
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchCourses();
   }, []);
 
   return (
-    <div className='w-full flex justify-center items-center  '>
-      <div className='w-11/12 '>
+    <div className='space-y-6'>
+      <div className='flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between'>
         <div>
-          <div className='pt-5 pb-2 w-full'>
-            <h2 className='text-3xl font-semibold text-customFontColorBlack'>
-              Watch Courses
-            </h2>
-          </div>
-          <div className='mb-2 pt-3'>
-            <h5 className='text-customFontColorBlack font-semibold'>
-              MY COURSES
-            </h5>
-          </div>
+          <h1 className='text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F]'>
+            My Courses
+          </h1>
+          <p className='mt-1 text-[15px] text-[#6E6E73]'>
+            {courses.length} enrolled{" "}
+            {courses.length === 1 ? "course" : "courses"} ready to watch.
+          </p>
         </div>
-        <div className='flex gap-x-10 h-full pb-10'>
-          <div className=' w-full h-full   bg-white rounded-md '>
-            <div className='flex pt-10  pb-10 flex-wrap border border-gray-300 rounded-md items-center bg-white  justify-center gap-x-10 gap-y-5 '>
-              {loading ? (
-                Array.from({ length: 3 }).map((_, index) => {
-                  return <ProfileCardShimmer key={index} />;
-                })
-              ) : courses?.length ? (
-                courses.map((course) => (
-                  <Link to={`/courses/${course._id}`} key={course._id}>
-                    <MyCourseCard {...course} />
-                  </Link>
-                ))
-              ) : (
-                <div className='text-center'>
-                  Please enroll into a course.{" "}
-                  <Link to='/courses' className='text-blue-500 underline'>
-                    View available courses
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <Link to='/courses' className='apple-btn-secondary self-start sm:self-auto'>
+          Explore More
+        </Link>
       </div>
+
+      {loading ? (
+        <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+          {Array.from({ length: 3 }).map((_, index) => (
+            <ProfileCardShimmer key={index} />
+          ))}
+        </div>
+      ) : courses.length > 0 ? (
+        <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+          {courses.map((course) => (
+            <Link
+              to={`/courses/${course._id}`}
+              key={course._id}
+              className='block h-full'
+            >
+              <MyCourseCard {...course} />
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className='rounded-2xl bg-white border border-black/[0.06] py-16 px-6 text-center'>
+          <h2 className='text-[17px] font-semibold text-[#1D1D1F]'>
+            You haven&apos;t enrolled in any courses yet
+          </h2>
+          <p className='mt-1 text-[14px] text-[#6E6E73]'>
+            Browse the catalog to start learning today.
+          </p>
+          <Link to='/courses' className='apple-btn-primary mt-5'>
+            Browse Courses
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

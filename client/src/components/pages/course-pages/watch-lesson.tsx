@@ -3,12 +3,16 @@ import VideoPlayer from "./video-player";
 import AboutLesson from "./about-lesson";
 import Quizzes from "./quizzes-page";
 import Discussion from "./discussion-page";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { getLessonById } from "../../../api/endpoints/course/lesson";
-import { getLessonsByCourse } from "../../../api/endpoints/course/lesson";
-import { ApiResponseLesson } from "../../../api/types/apiResponses/ap-response-lesson";
-import { Media } from "../../../api/types/apiResponses/ap-response-lesson";
+import {
+  getLessonById,
+  getLessonsByCourse,
+} from "../../../api/endpoints/course/lesson";
+import {
+  ApiResponseLesson,
+  Media,
+} from "../../../api/types/apiResponses/ap-response-lesson";
 import { BiVideo } from "react-icons/bi";
 import { useSelector, useDispatch } from "react-redux";
 import { selectStudentId } from "../../../redux/reducers/studentSlice";
@@ -24,70 +28,62 @@ const WatchLessons: React.FC = () => {
   const [lesson, setLesson] = useState<ApiResponseLesson | null>(null);
   const [allLessons, setAllLessons] = useState<Array<ApiResponseLesson>>([]);
   const [videoKey, setVideoKey] = useState<string | null>(null);
-  const { lessonId } = useParams();
-  const location = useLocation();
+  const { lessonId, courseId } = useParams();
   const [currentLessonId, setCurrentLessonId] = useState<string | undefined>(
     lessonId
   );
   const dispatch = useDispatch();
   const studentId = useSelector(selectStudentId);
   const currentCourse = useSelector(selectCourse);
-  const { courseId } = useParams();
-  let isCoursePurchased = false;
 
+  let isCoursePurchased = false;
   if (currentCourse) {
     isCoursePurchased = !currentCourse.isPaid
       ? true
       : Boolean(studentId && currentCourse.coursesEnrolled?.includes(studentId));
   }
 
-  const handleItemClick = (index: number) => {
-    setSelectedItemIndex(index);
-  };
-
-  const fetchLessonsByCourse = async (courseId: string) => {
+  const fetchLessonsByCourse = async (cId: string) => {
     try {
       setIsLoadingAllLessons(true);
-      const response = await getLessonsByCourse(courseId);
-      setAllLessons(response?.data);
-      setTimeout(() => {
-        setIsLoadingAllLessons(false);
-      }, 3000);
+      const response = await getLessonsByCourse(cId);
+      setAllLessons(response?.data || []);
     } catch (error: any) {
-      setIsLoadingAllLessons(false);
-      toast.error(error?.data?.message, {
+      toast.error(error?.data?.message || "Failed to load lessons", {
         position: toast.POSITION.BOTTOM_RIGHT,
       });
+    } finally {
+      setIsLoadingAllLessons(false);
     }
   };
-  const fetchLesson = async (lessonId: string) => {
+
+  const fetchLesson = async (lId: string) => {
     try {
       setIsLoadingLesson(true);
-      const response = await getLessonById(lessonId);
+      const response = await getLessonById(lId);
       setLesson(response?.data);
-      const key = response?.data?.media.find(
-        (media: Media) => media.name === "lessonVideo"
-      )?.key;
+      const key =
+        response?.data?.media?.find(
+          (media: Media) => media.name === "lessonVideo"
+        )?.key ?? null;
       setVideoKey(key);
-      setTimeout(() => {
-        setIsLoadingLesson(false);
-      }, 2000);
     } catch (error: any) {
-      setIsLoadingLesson(false);
-      toast.error(error?.data?.message, {
+      toast.error(error?.data?.message || "Failed to load lesson", {
         position: toast.POSITION.BOTTOM_RIGHT,
       });
+    } finally {
+      setIsLoadingLesson(false);
     }
   };
 
   useEffect(() => {
-    currentLessonId && fetchLesson(currentLessonId);
+    if (currentLessonId) {
+      fetchLesson(currentLessonId);
+    }
   }, [currentLessonId]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    // Hide the browser's scroll bar on component mount
-    document.body.style.overflow = "hidden";
     if (courseId) {
       fetchLessonsByCourse(courseId);
       if (!currentCourse || currentCourse._id !== courseId) {
@@ -100,128 +96,144 @@ const WatchLessons: React.FC = () => {
           .catch(() => {});
       }
     }
-    return () => {
-      // Restore the browser's scroll bar on component unmount
-      document.body.style.overflow = "auto";
-    };
   }, [courseId]);
 
-  let content = null;
-
-  if (selectedItemIndex === 0) {
-    content = <AboutLesson about={lesson?.description ?? ""} />;
-  } else if (selectedItemIndex === 1) {
-    content = <Discussion lessonId={currentLessonId ?? ""} />;
-  } else {
-    content = <Quizzes lessonId={currentLessonId} />;
-  }
   if (isLoadingAllLessons && isLoadingLesson) {
     return <ShimmerEffectWatchLessons />;
   }
-  return (
-    <div className='flex h-screen pb-16'>
-      {isLoadingLesson ? (
-        <ShimmerVideoPlayer />
-      ) : (
-        <div className='md:w-3/4 w-full  overflow-y-scroll scrollbar-track-blue-gray-50 scrollbar-thumb-gray-400 scrollbar-thin scrollbar-h-md'>
-          <div className='h-3/4'>
-            <VideoPlayer
-              videoKey={videoKey}
-              isCoursePurchased={isCoursePurchased}
-            />
-          </div>
-          <div className=''>
-            <ul className='flex p-3'>
-              {/* <li
-                className={` block md:hidden ml-5 cursor-pointer ${
-                  selectedItemIndex === 0
-                    ? "border-b-4 rounded-b-md border-blue-gray-700"
-                    : ""
-                }`}
-                onClick={() => handleItemClick(0)}
-              >
-                Lessons
-              </li> */}
-              <li
-                className={`ml-5 cursor-pointer ${
-                  selectedItemIndex === 0
-                    ? "border-b-4 rounded-b-md border-blue-gray-700"
-                    : ""
-                }`}
-                onClick={() => handleItemClick(0)}
-              >
-                About
-              </li>
-              <li
-                className={`ml-6 cursor-pointer ${
-                  selectedItemIndex === 1
-                    ? "border-b-4 rounded-b-md  border-blue-gray-700"
-                    : ""
-                }`}
-                onClick={() => handleItemClick(1)}
-              >
-                Discussion
-              </li>
-              <li
-                className={`ml-6 cursor-pointer ${
-                  selectedItemIndex === 2
-                    ? "border-b-4 rounded-b-md  border-blue-gray-700"
-                    : ""
-                }`}
-                onClick={() => handleItemClick(2)}
-              >
-                Quizzes
-              </li>
-            </ul>
-          </div>
-          <div className='pl-8 pr-8 pb-12 pt-4'>{content}</div>
-        </div>
-      )}
-      <div className='w-1/4 hidden md:block flex-grow mt-3 mb-2 overflow-y-scroll  scrollbar-thumb-gray-400  scrollbar-rounded scrollbar-track-gray-200 scrollbar-thin'>
-        <h1 className='font-semibold text-blue-gray-800 text-2xl border-b border-gray-300 p-2'>
-          Lessons
-        </h1>
-        <ul>
-          {/* <li
-            onClick={() => {
-              setCurrentLessonId(currentCourse?._id);
-              setVideoKey(currentCourse?.introduction?.key??"")
-            }}
-            className={`p-6 border-b-2 flex items-center cursor-pointer 
-              ${
-                currentCourse?._id === currentLessonId
-                  ? "bg-gray-200 hover:bg-gray-200"
-                  : "hover:bg-gray-100"
-              }  
-              `}
-          >
-            <BiVideo className='mr-2 text-blue-500' />
-            <span className='flex-1 text-sm font-light text-gray-700'>
-              Episode 0{0} - Introduction to the course
-            </span>
-          </li> */}
 
-          {allLessons.map((lesson, index) => (
-            <li
-              key={lesson._id}
-              onClick={() => {
-                setCurrentLessonId(lesson._id);
-              }}
-              className={`p-6 border-b-2 flex items-center cursor-pointer 
-              ${
-                lesson._id === currentLessonId
-                  ? "bg-gray-200 hover:bg-gray-200"
-                  : "hover:bg-gray-100"
-              }  
-              `}
-            >
-              <BiVideo className='mr-2 text-blue-500' />
-              <span className='flex-1 text-sm font-light text-gray-700'>
-                Episode 0{index + 1} - {lesson.title}
-              </span>
-            </li>
-          ))}
-        </ul>
+  const tabs = [
+    { label: "About", index: 0 },
+    { label: "Discussion", index: 1 },
+    { label: "Quizzes", index: 2 },
+  ];
+
+  return (
+    <div className='bg-[#F5F5F7] min-h-screen'>
+      <div className='mx-auto max-w-6xl px-6 py-6'>
+        <div className='mb-4 flex items-center justify-between'>
+          <Link
+            to={`/courses/${courseId}`}
+            className='text-[13px] font-medium text-[#0071E3] hover:underline'
+          >
+            &lsaquo; Back to Course
+          </Link>
+          {currentCourse?.title && (
+            <span className='hidden sm:inline truncate max-w-md text-[13px] font-medium text-[#6E6E73]'>
+              {currentCourse.title}
+            </span>
+          )}
+        </div>
+
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
+          {/* Main Theater + Tabs */}
+          <div className='lg:col-span-8 space-y-6'>
+            <div className='overflow-hidden rounded-2xl bg-black shadow-appleMd aspect-video'>
+              {isLoadingLesson ? (
+                <ShimmerVideoPlayer />
+              ) : (
+                <VideoPlayer
+                  videoKey={videoKey}
+                  isCoursePurchased={isCoursePurchased}
+                />
+              )}
+            </div>
+
+            <div className='rounded-2xl bg-white border border-black/[0.06] p-6'>
+              {lesson?.title && (
+                <h1 className='text-xl font-semibold tracking-[-0.02em] text-[#1D1D1F] mb-4'>
+                  {String(lesson.title).replace(/^\d+\.\s*/, "")}
+                </h1>
+              )}
+
+              {/* Apple Segmented Control */}
+              <div className='inline-flex rounded-full bg-[#F5F5F7] p-1 border border-black/[0.05]'>
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.label}
+                    type='button'
+                    onClick={() => setSelectedItemIndex(tab.index)}
+                    className={`rounded-full px-5 py-2 text-[14px] font-medium transition-all duration-200 ${
+                      selectedItemIndex === tab.index
+                        ? "bg-white text-[#1D1D1F] shadow-appleSm"
+                        : "text-[#6E6E73] hover:text-[#1D1D1F]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className='mt-6'>
+                {selectedItemIndex === 0 && (
+                  <AboutLesson
+                    about={lesson?.description ?? ""}
+                    contents={lesson?.contents}
+                  />
+                )}
+                {selectedItemIndex === 1 && (
+                  <Discussion lessonId={currentLessonId ?? ""} />
+                )}
+                {selectedItemIndex === 2 && (
+                  <Quizzes lessonId={currentLessonId} />
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Lessons Sidebar (visible on both mobile & desktop) */}
+          <aside className='lg:col-span-4'>
+            <div className='rounded-3xl bg-white border border-black/[0.05] shadow-appleSm overflow-hidden lg:sticky lg:top-24'>
+              <div className='border-b border-black/[0.06] px-6 py-4 flex items-center justify-between'>
+                <h2 className='text-[16px] font-semibold text-[#1D1D1F]'>
+                  Course Lessons
+                </h2>
+                <span className='rounded-full bg-[#F5F5F7] px-2.5 py-0.5 text-[12px] font-medium text-[#6E6E73] tabular-nums'>
+                  {allLessons.length}
+                </span>
+              </div>
+              <ul className='divide-y divide-black/[0.05] max-h-[32rem] overflow-y-auto scrollbar-thin'>
+                {allLessons.map((item, index) => {
+                  const isCurrent = item._id === currentLessonId;
+                  return (
+                    <li
+                      key={item._id}
+                      onClick={() => setCurrentLessonId(item._id)}
+                      className={`px-5 py-4 flex items-start gap-3 cursor-pointer transition-colors ${
+                        isCurrent
+                          ? "bg-[#0071E3]/[0.08]"
+                          : "hover:bg-[#F5F5F7]"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                          isCurrent
+                            ? "bg-[#0071E3] text-white"
+                            : "bg-black/[0.06] text-[#6E6E73]"
+                        }`}
+                      >
+                        {index + 1}
+                      </span>
+                      <div className='min-w-0 flex-1'>
+                        <p
+                          className={`text-[14px] font-medium leading-snug ${
+                            isCurrent ? "text-[#0071E3]" : "text-[#1D1D1F]"
+                          }`}
+                        >
+                          {String(item.title || "").replace(/^\d+\.\s*/, "")}
+                        </p>
+                        <div className='mt-1 flex items-center gap-1.5 text-[12px] text-[#6E6E73]'>
+                          <BiVideo className='shrink-0' />
+                          <span>{item.duration} min</span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

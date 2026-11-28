@@ -8,9 +8,7 @@ import {
   selectUserType,
 } from "../../../redux/reducers/authSlice";
 
-type Props = {};
-
-const UserDashboard: React.FC = (props: Props) => {
+const UserDashboard: React.FC = () => {
   const isLoggedIn = useSelector(selectIsLoggedIn);
   const userType = useSelector(selectUserType);
 
@@ -19,17 +17,17 @@ const UserDashboard: React.FC = (props: Props) => {
   }
 
   return (
-    <div className='fixed inset-x-0 top-0 flex flex-col font-sans'>
+    <div className='min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col font-sans'>
       <DashHeader />
-      <div className='flex flex-1'>
-        <div className='hidden md:block w-64 h-screen overflow-y-auto scrollbar-thin'>
+      <div className='flex flex-1 min-h-0'>
+        <div className='hidden md:block shrink-0'>
           <DashSideNav />
         </div>
-        <div className='flex flex-col flex-1'>
-          <div className='p-4 bg-customBlueShade overflow-y-auto scrollbar-thin pb-32 h-screen'>
+        <main className='flex-1 p-6 lg:p-8 overflow-y-auto'>
+          <div className='mx-auto max-w-6xl'>
             <Outlet />
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

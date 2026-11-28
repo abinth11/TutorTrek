@@ -1,112 +1,139 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { getIndividualInstructors } from "../../../api/endpoints/instructor-management";
 import { InstructorApiResponse } from "../../../api/types/apiResponses/api-response-instructors";
 import { toast } from "react-toastify";
-import { Avatar } from "@material-tailwind/react";
 import ViewInstructorShimmer from "components/shimmer/view-instructor-shimmer";
+import { USER_AVATAR } from "../../../constants/common";
 
-type Props = {};
-
-const ViewInstructor: React.FC = (props: Props) => {
+const ViewInstructor: React.FC = () => {
   const [instructor, setInstructor] = useState<InstructorApiResponse | null>(
     null
   );
   const { tutorId } = useParams();
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const fetchInstructor = async () => {
-    try {
-      setIsLoading(true);
-      const response = await getIndividualInstructors(tutorId ?? "null");
-      setInstructor(response?.data?.data);
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1500);
-    } catch (error) {
-      setIsLoading(false);
-      toast.error("Something went wrong", {
-        position: toast.POSITION.BOTTOM_RIGHT,
-      });
-    }
-  };
-  useEffect(() => {
-    // Store the current scroll position
-    const scrollPosition = window.pageYOffset;
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    // Scroll to the top of the page
+  useEffect(() => {
     window.scrollTo(0, 0);
-
-    // Return a cleanup function
-    return () => {
-      // Restore the scroll position when unmounting
-      window.scrollTo(0, scrollPosition);
+    const fetchInstructor = async () => {
+      try {
+        setIsLoading(true);
+        const response = await getIndividualInstructors(tutorId ?? "");
+        setInstructor(response?.data?.data || null);
+      } catch {
+        toast.error("Failed to load instructor profile", {
+          position: toast.POSITION.BOTTOM_RIGHT,
+        });
+      } finally {
+        setIsLoading(false);
+      }
     };
-  }, []);
-
-  useEffect(() => {
     fetchInstructor();
-  }, []);
+  }, [tutorId]);
+
   if (isLoading) {
     return <ViewInstructorShimmer />;
   }
 
+  const fullName = `${instructor?.firstName ?? ""} ${
+    instructor?.lastName ?? ""
+  }`.trim();
+  const skillTags = (instructor?.skills || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   return (
-    <div className='h-full pb-7'>
-      <div className='h-2/3 p-6 md:p-12 pb-10 md:pb-24 flex flex-col w-full bg-skyBlueCustom items-center justify-center'>
-        <div className='block text-center'>
-          <h1 className='p-2 text-customFontColorBlack text-3xl md:text-4xl font-bold'>
-            Our Instructors
-          </h1>
-        </div>
-        <div className='block text-center pb-5'>
-          <p className='text-customFontColorBlack text-lg md:text-xl font-semibold'>
-            Meet Tutor Trek Subject Experts
-          </p>
-        </div>
-      </div>
+    <div className='bg-[#F5F5F7] min-h-screen pb-16'>
+      <section className='bg-white border-b border-black/[0.06]'>
+        <div className='mx-auto max-w-5xl px-6 py-10'>
+          <Link
+            to='/tutors'
+            className='text-[13px] font-medium text-[#0071E3] hover:underline'
+          >
+            &lsaquo; All Tutors
+          </Link>
 
-      <div className='flex justify-center items-center '>
-        <div className='w-11/12 md:w-8/12 p-5 -mt-10 md:-mt-20 bg-white shadow-xl rounded-xl h border border-gray-300 flex flex-col md:flex-row'>
-          <div className='w-full md:p-10 md:w-1/4 h-auto lg:p-5 lg:pt-10 md:h-full'>
-            <div className='  flex flex-col items-center '>
-              <div className=' text-center'>
-                <Avatar
-                  className='h-32 w-32 mx-auto sm:mt-5'
-                  src={
-                    instructor?.profileUrl ??
-                    "https://img.freepik.com/free-icon/user_318-159711.jpg"
-                  }
-                  alt='avatar'
-                  size='xxl'
-                />
-                <h3 className='text-lg md:text-xl mt-2 md:mt-0'>
-                  {instructor?.firstName + " " + instructor?.lastName}
-                </h3>
+          <div className='mt-6 flex flex-col sm:flex-row sm:items-center gap-6'>
+            <img
+              src={instructor?.profileUrl || USER_AVATAR}
+              alt={fullName}
+              className='h-24 w-24 rounded-full object-cover ring-1 ring-black/10 shrink-0'
+            />
+            <div>
+              <h1 className='text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F]'>
+                {fullName}
+              </h1>
+              {instructor?.qualification && (
+                <p className='mt-1 text-[16px] text-[#6E6E73]'>
+                  {instructor.qualification}
+                </p>
+              )}
+              {Array.isArray(instructor?.subjects) &&
+                instructor!.subjects.length > 0 && (
+                  <div className='mt-3 flex flex-wrap gap-2'>
+                    {instructor!.subjects.map((subj) => (
+                      <span
+                        key={subj}
+                        className='rounded-full bg-[#F5F5F7] px-3 py-1 text-[12px] font-medium text-[#1D1D1F]'
+                      >
+                        {subj}
+                      </span>
+                    ))}
+                  </div>
+                )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className='mx-auto max-w-5xl px-6 pt-10'>
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-12'>
+          <div className='md:col-span-8 space-y-6'>
+            <div className='rounded-2xl bg-white border border-black/[0.06] p-7'>
+              <h2 className='text-[18px] font-semibold text-[#1D1D1F] mb-3'>
+                About
+              </h2>
+              <p className='text-[15px] leading-relaxed text-[#6E6E73]'>
+                {instructor?.about}
+              </p>
+            </div>
+
+            {instructor?.experience && (
+              <div className='rounded-2xl bg-white border border-black/[0.06] p-7'>
+                <h2 className='text-[18px] font-semibold text-[#1D1D1F] mb-3'>
+                  Experience
+                </h2>
+                <p className='text-[15px] leading-relaxed text-[#6E6E73]'>
+                  {instructor.experience}
+                </p>
               </div>
-            </div>
+            )}
           </div>
-          <div className='w-full md:w-3/4 p-4 md:pt-14 text-customFontColorBlack  md:pr-14 pb-14'>
-            <h2 className='text-xl font-semibold   mb-4'>About Me</h2>
-            <p className='text-base'>{instructor?.about}</p>
 
-            <div className='mt-8'>
-              <h2 className='text-xl font-semibold mb-2'>Skills</h2>
-              <p className='text-base'>{instructor?.skills}</p>
-            </div>
-
-            <div className='mt-8'>
-              <h2 className='text-xl font-semibold mb-2'>Qualification</h2>
-              <p className='text-base'>{instructor?.qualification}</p>
-            </div>
-
-            <div className='mt-8'>
-              <h2 className='text-xl font-semibold mb-2'>Experience</h2>
-              <p className='text-base'>{instructor?.experience}</p>
-            </div>
+          <div className='md:col-span-4'>
+            {skillTags.length > 0 && (
+              <div className='rounded-2xl bg-white border border-black/[0.06] p-6'>
+                <h2 className='text-[16px] font-semibold text-[#1D1D1F] mb-4'>
+                  Skills &amp; Tools
+                </h2>
+                <div className='flex flex-wrap gap-2'>
+                  {skillTags.map((skill) => (
+                    <span
+                      key={skill}
+                      className='rounded-full bg-[#F5F5F7] px-3 py-1 text-[12.5px] font-medium text-[#1D1D1F]'
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
+
 export default ViewInstructor;

@@ -1,62 +1,54 @@
-import React from 'react';
+import React from "react";
 
 const ViewCourseShimmer: React.FC = () => {
   return (
-    <div className="bg-white">
-      <div className="flex flex-col pr-10 w-5/12  pt-5 pl-80">
-        <div className="h-8 bg-gray-200 animate-pulse" />
-      </div>
-      <div className="flex flex-col items-center ">
-        <div className="max-w-4xl overflow-hidden w-8/12">
-          <div className="relative p-4">
-            <div className="w-full h-64 bg-gray-200 animate-pulse" />
-            <div className="absolute top-3 right-3 shadow-md bg-gray-200 text-gray-200 px-4 py-2 text-sm rounded-tl-lg rounded-br-lg animate-pulse" />
-            <div className="p-6">
-              <h2 className="text-3xl font-bold mb-4 bg-gray-200 h-8 animate-pulse" />
-              <p className="text-gray-700 text-lg mb-6 bg-gray-200 h-6 animate-pulse" />
-              <div className="flex items-center mb-4">
-                <div className="bg-gray-200 text-gray-200 rounded-full px-3 py-1 text-sm mr-2 animate-pulse" />
-                <div className="bg-gray-200 text-gray-200 rounded-full px-3 py-1 text-sm animate-pulse" />
+    <div className='bg-[#F5F5F7] min-h-screen pb-20 animate-pulse'>
+      <section className='bg-white border-b border-black/[0.06]'>
+        <div className='mx-auto max-w-6xl px-6 py-10'>
+          <div className='h-3.5 w-20 rounded bg-black/[0.06]' />
+          <div className='mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12 items-start'>
+            <div className='lg:col-span-7 space-y-4'>
+              <div className='h-3.5 w-48 rounded bg-black/[0.06]' />
+              <div className='h-9 w-11/12 rounded-lg bg-black/[0.08]' />
+              <div className='h-9 w-3/4 rounded-lg bg-black/[0.08]' />
+              <div className='space-y-2 pt-2'>
+                <div className='h-4 w-full rounded bg-black/[0.05]' />
+                <div className='h-4 w-5/6 rounded bg-black/[0.05]' />
               </div>
-              <div className="flex justify-between items-center mb-6">
-                <div>
-                  <h4 className="text-xl font-semibold bg-gray-200 h-6 animate-pulse" />
-                  <p className="text-gray-700 bg-gray-200 h-4 animate-pulse" />
+              <div className='pt-4 flex gap-3'>
+                <div className='h-11 w-40 rounded-full bg-black/[0.08]' />
+                <div className='h-11 w-36 rounded-full bg-black/[0.05]' />
+              </div>
+            </div>
+            <div className='lg:col-span-5'>
+              <div className='overflow-hidden rounded-2xl bg-white border border-black/[0.06]'>
+                <div className='aspect-[16/10] w-full bg-black/[0.07]' />
+                <div className='p-5 flex justify-between'>
+                  <div className='h-7 w-24 rounded bg-black/[0.07]' />
+                  <div className='h-7 w-20 rounded bg-black/[0.05]' />
                 </div>
-                <div>
-                  <h4 className="text-xl font-semibold bg-gray-200 h-6 animate-pulse" />
-                  <p className="text-gray-700 bg-gray-200 h-4 animate-pulse" />
-                </div>
-                <div>
-                  <h4 className="text-xl font-semibold bg-gray-200 h-6 animate-pulse" />
-                  <p className="text-gray-700 bg-gray-200 h-4 animate-pulse" />
-                </div>
-              </div>
-              <div className="mb-8">
-                <h4 className="text-2xl font-semibold mb-2 bg-gray-200 h-8 animate-pulse" />
-                <ul className="text-gray-700 bg-gray-200 mt-2 rounded-lg shadow-lg border-2">
-                  <li className="p-6 border-b-2 cursor-pointer bg-gray-200 h-8 animate-pulse" />
-                </ul>
-              </div>
-              <div className="mb-8">
-                <h4 className="text-2xl font-semibold mb-2 bg-gray-200 h-8 animate-pulse" />
-                <p className="text-gray-700 mb-2 bg-gray-200 p-6 rounded-lg shadow-lg border-2 h-20 animate-pulse" />
-              </div>
-              <div className="mb-8">
-                <h4 className="text-2xl font-semibold mb-2 bg-gray-200 h-8 animate-pulse" />
-                <ul className="text-gray-700 bg-gray-200 mt-2 border-2 shadow-md rounded-lg">
-                  <li className="mb-2 p-3 pt-3 bg-gray-200 h-4 animate-pulse" />
-                  <li className="mb-2 p-3 bg-gray-200 h-4 animate-pulse" />
-                  <li className="mb-4 p-3 bg-gray-200 h-4 animate-pulse" />
-                </ul>
-              </div>
-              <div className="flex items-center justify-end">
-                <button className="rounded-full mr-2 bg-gray-200 h-10 w-24 animate-pulse" />
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section className='mx-auto max-w-6xl px-6 pt-10'>
+        <div className='grid grid-cols-1 gap-8 lg:grid-cols-12'>
+          <div className='lg:col-span-8 rounded-2xl bg-white border border-black/[0.06] p-6 space-y-4'>
+            <div className='h-5 w-44 rounded bg-black/[0.08]' />
+            {[1, 2, 3].map((i) => (
+              <div key={i} className='h-12 w-full rounded-xl bg-black/[0.04]' />
+            ))}
+          </div>
+          <div className='lg:col-span-4 rounded-2xl bg-white border border-black/[0.06] p-6 space-y-3'>
+            <div className='h-5 w-36 rounded bg-black/[0.08]' />
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className='h-4 w-full rounded bg-black/[0.05]' />
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

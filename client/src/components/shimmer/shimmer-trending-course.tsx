@@ -1,47 +1,18 @@
 import React from "react";
-import {
-  Card,
-  CardHeader,
-  CardBody,
-  Typography,
-  Avatar,
-} from "@material-tailwind/react";
 
-export const TrendingCardShimmer: React.FC = () => {
+const TrendingCardShimmer: React.FC = () => {
   return (
-    <Card
-      shadow={false}
-      className='relative md:m-5 grid h-[30rem] sm:h-[28rem] sm:w-[22rem] w-[24rem] my-6   items-end justify-center overflow-hidden text-center'
-    >
-      <CardHeader
-        floated={false}
-        shadow={false}
-        color='transparent'
-        className='absolute inset-0 m-0 h-full w-full rounded-none bg-gray-300 animate-pulse'
-        children={""}
-      />
-      <CardBody className='relative py-14 px-6 md:px-12'>
-        <div className='animate-pulse'>
-          <Typography
-            variant='h2'
-            color='gray'
-            className='mb-6 font-medium leading-[1.5]'
-          >
-            Loading...
-          </Typography>
-          <Typography variant='h5' className='mb-4 text-gray-400'>
-            Loading...
-          </Typography>
-          <Avatar
-            size='xl'
-            variant='circular'
-            alt='Loading'
-            className='border-2 border-white'
-            src=''
-          />
+    <div className='rounded-2xl bg-white border border-black/[0.06] overflow-hidden animate-pulse'>
+      <div className='aspect-[16/10] w-full bg-black/[0.06]' />
+      <div className='p-5 space-y-3'>
+        <div className='h-4 w-4/5 rounded bg-black/[0.07]' />
+        <div className='h-4 w-3/5 rounded bg-black/[0.05]' />
+        <div className='pt-4 flex items-center gap-2.5 border-t border-black/[0.05]'>
+          <div className='h-6 w-6 rounded-full bg-black/[0.07]' />
+          <div className='h-3 w-24 rounded bg-black/[0.05]' />
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </div>
   );
 };
 

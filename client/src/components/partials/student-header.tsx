@@ -3,166 +3,187 @@ import { Disclosure } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link, useLocation } from "react-router-dom";
 import ProfileMenu from "../elements/profile-menu";
-import { selectIsLoggedIn } from "../../redux/reducers/authSlice";
+import {
+  selectIsLoggedIn,
+  selectUserType,
+} from "../../redux/reducers/authSlice";
 import { useSelector } from "react-redux";
-import { Button } from "@material-tailwind/react";
-import { APP_LOGO } from "../../constants/common";
-import { selectUserType } from "../../redux/reducers/authSlice";
+import BrandLogo from "../common/brand-logo";
 
 const navigation = [
-  { name: "Home", href: "/", current: true },
-  { name: "Courses", href: "/courses", current: false },
-  { name: "Tutors", href: "/tutors", current: false },
-  { name: "Community", href: "/community", current: false },
-  { name: "About", href: "/about", current: false },
-  { name: "Contact", href: "/contact", current: false },
+  { name: "Courses", href: "/courses" },
+  { name: "Tutors", href: "/tutors" },
+  { name: "Community", href: "/community" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
 ];
 
-function classNames(...classes: any) {
-  return classes.filter(Boolean).join(" ");
-}
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2";
 
 const StudentHeader: React.FC = () => {
   const location = useLocation();
   const isLoggedIn = useSelector(selectIsLoggedIn);
-  const user = useSelector(selectUserType)
+  const user = useSelector(selectUserType);
 
-
-  const handleNavigation = (item: any) => {
-    navigation.forEach((navItem) => {
-      navItem.current = navItem.href === item.href;
-    });
+  const isActive = (href: string) => {
+    if (href === "/") return location.pathname === "/";
+    return location.pathname.startsWith(href);
   };
-      
+
   return (
-    <div className='bg-gray-100 border-b border-b-gray-300 '>
-      <Disclosure
-        as='nav'
-        className='bg-white pl-8 pr-8 p-2 md:p-2 lg:p-3 lg:flex lg:justify-center'
-      >
-        {({ open }) => (
+    <header>
+      <Disclosure as='nav' aria-label='Main navigation' className='apple-glass w-full'>
+        {({ open, close }) => (
           <>
-            <div className='max-w-full sm:px-6 lg:px-2 md:w-full lg:w-full  '>
-              <div className='flex items-center justify-between md:h-14 lg:h-16'>
-                <div className='flex items-center'>
-                  <div className='flex-shrink-0 '>
-                    <Link to='/'>
-                      <img className='h-10' src={APP_LOGO} alt='Your Company' />
-                    </Link>
-                  </div>
-                  <div className='hidden md:block'>
-                    <div className='ml-10 flex items-baseline space-x-4'>
-                      {navigation.map((item) => (
+            <div className='mx-auto max-w-6xl px-4 sm:px-6'>
+              <div className='flex h-14 items-center justify-between gap-4'>
+                <div className='flex items-center gap-6 lg:gap-9 min-w-0'>
+                  <Link
+                    to='/'
+                    aria-label='TutorTrek Home'
+                    className={`rounded-lg py-1 ${focusRing}`}
+                  >
+                    <BrandLogo size='sm' />
+                  </Link>
+
+                  <div className='hidden md:flex items-center gap-5 lg:gap-6'>
+                    {navigation.map((item) => {
+                      const active = isActive(item.href);
+                      return (
                         <Link
                           key={item.name}
                           to={item.href}
-                          onClick={() => handleNavigation(item)}
-                          className={classNames(
-                            item.current
-                              ? "bg-blue-gray-500 text-white font-semibold"
-                              : "text-blue-gray-600 hover:text-blue-gray-800 font-semibold hover:bg-gray-300 ",
-                            "rounded-md px-3 py-2 text-sm font-medium"
-                          )}
-                          aria-current={item.current ? "page" : undefined}
+                          className={`relative py-1 text-[13px] transition-colors duration-150 rounded ${focusRing} ${
+                            active
+                              ? "font-semibold text-[#1D1D1F] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:rounded-full after:bg-[#1D1D1F]"
+                              : "font-normal text-[#515154] hover:text-[#1D1D1F]"
+                          }`}
+                          aria-current={active ? "page" : undefined}
                         >
                           {item.name}
                         </Link>
-                      ))}
-                      {/* <SearchBar /> */}
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
-                {isLoggedIn&&user==='student'? (
-                  <div className='hidden md:ml-5 md:flex items-center justify-between'>
-                    <div className=''>
-                      <Link to='/dashboard'>
-                        <Button size='md' color='blue-gray'>
-                          Dashboard
-                        </Button>
-                      </Link>
-                    </div>
-                    <div className=' pl-3 ml-3 items-end'>
-                      <ProfileMenu />
-                    </div>
+
+                {isLoggedIn && user === "student" ? (
+                  <div className='hidden md:flex items-center gap-3 shrink-0'>
+                    <Link
+                      to='/dashboard'
+                      className={`inline-flex items-center justify-center rounded-full bg-[#1D1D1F] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-black/80 ${focusRing}`}
+                    >
+                      Dashboard
+                    </Link>
+                    <ProfileMenu />
                   </div>
                 ) : (
-                  <div className='overflow-hidden'>
-                    <div className='hidden h-8 w-64 lg:mt-3 lg:h-12 lg:w-72 md:flex'>
-                      <div className='space-x-4 '>
-                        <Link to='/login'>
-                          <button className='bg-blue-gray-300 hover:bg-blue-gray-500 text-xs lg:text-sm text-white font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline'>
-                            Login
-                          </button>
-                        </Link>
-                        <Link to='/register'>
-                          <button className='bg-blue-gray-300 hover:bg-blue-gray-500  text-xs lg:text-sm text-white font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline'>
-                            Register
-                          </button>
-                        </Link>
-                        <Link to='/instructors/login'>
-                          <button className='bg-purple-800 hover:bg-purple-900 text-xs text-white lg:text-sm font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline'>
-                            Instructor Login
-                          </button>
-                        </Link>
-                      </div>
-                    </div>
+                  <div className='hidden md:flex items-center gap-4 lg:gap-5 shrink-0'>
+                    <Link
+                      to='/instructors/login'
+                      className={`text-[13px] font-normal text-[#515154] transition-colors hover:text-[#1D1D1F] rounded py-1 ${focusRing}`}
+                    >
+                      Teach
+                    </Link>
+                    <Link
+                      to='/login'
+                      className={`text-[13px] font-medium text-[#1D1D1F] transition-colors hover:text-[#0071E3] rounded py-1 ${focusRing}`}
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      to='/register'
+                      className={`inline-flex items-center justify-center rounded-full bg-[#1D1D1F] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-black/80 ${focusRing}`}
+                    >
+                      Get Started
+                    </Link>
                   </div>
                 )}
-                <div className='-mr-2 flex md:hidden'>
-                  <Disclosure.Button className='inline-flex items-center justify-center rounded-md bg-white p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white'>
-                    <span className='sr-only'>Open main menu</span>
+
+                <div className='flex md:hidden shrink-0'>
+                  <Disclosure.Button
+                    aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-[#1D1D1F] hover:bg-black/[0.05] ${focusRing}`}
+                  >
                     {open ? (
-                      <XMarkIcon className='block h-6 w-6' aria-hidden='true' />
+                      <XMarkIcon className='h-5 w-5' aria-hidden='true' />
                     ) : (
-                      <Bars3Icon className='block h-6 w-6' aria-hidden='true' />
+                      <Bars3Icon className='h-5 w-5' aria-hidden='true' />
                     )}
                   </Disclosure.Button>
                 </div>
               </div>
             </div>
-            <Disclosure.Panel className='lg:hidden'>
-              <div className='px-2 pt-2 pb-3 space-y-1 sm:px-3'>
-                {navigation.map((item) => (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    onClick={() => handleNavigation(item)}
-                    className={classNames(
-                      item.current
-                        ? "bg-blue-gray-500 text-white"
-                        : "text-blue-gray-600 hover:bg-gray-300 hover:text-blue-gray-800",
-                      "block rounded-md px-3 py-2 text-base font-medium"
-                    )}
-                    aria-current={item.current ? "page" : undefined}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
+
+            <Disclosure.Panel className='md:hidden border-t border-black/[0.06] bg-white/95 backdrop-blur-xl'>
+              <div className='space-y-1 px-4 pt-3 pb-4'>
+                {navigation.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.name}
+                      to={item.href}
+                      onClick={() => close()}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-[15px] ${focusRing} ${
+                        active
+                          ? "bg-black/[0.05] font-semibold text-[#1D1D1F] border-l-2 border-[#0071E3]"
+                          : "text-[#515154] hover:bg-black/[0.03] hover:text-[#1D1D1F]"
+                      }`}
+                    >
+                      <span>{item.name}</span>
+                      {active && (
+                        <span className='text-[11px] font-medium text-[#0071E3]'>
+                          Current
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
               </div>
-              <div className='border-t border-gray-700 pb-3 pt-4'>
-                <div className='mt-3 space-y-1 px-2'>
-                  <Link to='/login'>
-                    <button className='w-full mb-2 block rounded-md px-3 py-2 text-base font-medium  text-gray-200 bg-blue-gray-300 hover:bg-blue-gray-500   hover:text-white'>
-                      Login
-                    </button>
+              <div className='border-t border-black/[0.06] px-4 py-4 space-y-2.5'>
+                {isLoggedIn && user === "student" ? (
+                  <Link
+                    to='/dashboard'
+                    onClick={() => close()}
+                    className='apple-btn-primary w-full'
+                  >
+                    Open Dashboard
                   </Link>
-                  <Link to='/register'>
-                    <button className='w-full mb-2 block rounded-md px-3 py-2 text-base font-medium  text-gray-200 bg-blue-gray-300 hover:bg-blue-gray-500  hover:text-white'>
-                      Register
-                    </button>
-                  </Link>
-                  <Link to='/instructors/login'>
-                    <button className='w-full block bg-purple-800 hover:bg-purple-900 text-sm text-gray-200 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline'>
-                      Instructor Login
-                    </button>
-                  </Link>
-                </div>
+                ) : (
+                  <>
+                    <Link
+                      to='/register'
+                      onClick={() => close()}
+                      className='apple-btn-primary w-full'
+                    >
+                      Get Started
+                    </Link>
+                    <div className='grid grid-cols-2 gap-2 pt-0.5'>
+                      <Link
+                        to='/login'
+                        onClick={() => close()}
+                        className='apple-btn-secondary w-full text-[14px]'
+                      >
+                        Sign in
+                      </Link>
+                      <Link
+                        to='/instructors/login'
+                        onClick={() => close()}
+                        className='apple-btn-secondary w-full text-[14px]'
+                      >
+                        Instructor
+                      </Link>
+                    </div>
+                  </>
+                )}
               </div>
             </Disclosure.Panel>
           </>
         )}
       </Disclosure>
-    </div>
+    </header>
   );
 };
 

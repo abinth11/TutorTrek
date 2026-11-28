@@ -4,169 +4,196 @@ import {
   getAllCourses,
   searchCourse,
 } from "../../../api/endpoints/course/course";
+import { getAllCategories } from "../../../api/endpoints/category";
+import { ApiResponseCategory } from "../../../api/types/apiResponses/api-response-category";
 import { toast } from "react-toastify";
 import { CourseInterface } from "../../../types/course";
-import { Link } from "react-router-dom";
-import ShimmerCard from "../../shimmer/shimmer-card";
+import { Link, useSearchParams } from "react-router-dom";
 import { RiSearchLine } from "react-icons/ri";
-import FilterCoursesSelectBox from "./filter-course-selectbox";
 import { debounce } from "lodash";
-import { MdSentimentDissatisfied } from "react-icons/md";
+
+const CourseSkeleton: React.FC = () => (
+  <div className='rounded-2xl bg-white border border-black/[0.06] overflow-hidden animate-pulse'>
+    <div className='aspect-[16/10] bg-black/[0.06]' />
+    <div className='p-5 space-y-3'>
+      <div className='h-3 w-28 rounded bg-black/[0.05]' />
+      <div className='h-4 w-4/5 rounded bg-black/[0.07]' />
+      <div className='h-3.5 w-full rounded bg-black/[0.05]' />
+      <div className='pt-4 flex items-center justify-between'>
+        <div className='h-4 w-16 rounded bg-black/[0.07]' />
+        <div className='h-4 w-10 rounded bg-black/[0.05]' />
+      </div>
+    </div>
+  </div>
+);
 
 const ListCourse: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [courses, setCourses] = useState<CourseInterface[]>([]);
+  const [categories, setCategories] = useState<ApiResponseCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [filterQuery, setFilterQuery] = useState<string>("");
-
-  const fetchCourse = async () => {
-    try {
-      const courses = await getAllCourses();
-      setCourses(courses?.data?.data || []);
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1000);
-    } catch (error: any) {
-      toast.error(error?.data?.message, {
-        position: toast.POSITION.BOTTOM_RIGHT,
-      });
-      setIsLoading(false);
-    }
-  };
+  const [searchQuery, setSearchQuery] = useState<string>(
+    searchParams.get("q") || ""
+  );
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    searchParams.get("category") || ""
+  );
 
   useEffect(() => {
-    fetchCourse();
+    getAllCategories()
+      .then((res) => setCategories(res?.data || []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    console.log(searchQuery)
-    const debouncedHandleCourseSearch = debounce(async () => {
-      if (searchQuery.trim() !== "") {
-        try {  
-          const response = await searchCourse(searchQuery, "");
-          setCourses(response?.data?.data || response?.data);
-        } catch (error) {
-          toast.error("Failed to search course");
-        }
-      } else if (filterQuery.trim() !== "") {
+    const fetchCourse = async () => {
+      try {
+        const response = await getAllCourses();
+        setCourses(response?.data?.data || response?.data || []);
+      } catch (error: any) {
+        toast.error(error?.data?.message || "Failed to load courses", {
+          position: toast.POSITION.BOTTOM_RIGHT,
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    const debouncedSearch = debounce(async () => {
+      if (searchQuery.trim() !== "" || selectedCategory.trim() !== "") {
         try {
-          const response = await searchCourse("", filterQuery);
-          setCourses(response?.data?.data || response?.data);
-        } catch (error) { 
-          toast.error("Failed to search course");
+          const response = await searchCourse(
+            searchQuery.trim(),
+            selectedCategory.trim()
+          );
+          const list = response?.data?.data ?? response?.data ?? [];
+          setCourses(Array.isArray(list) ? list : []);
+        } catch {
+          toast.error("Failed to search courses", {
+            position: toast.POSITION.BOTTOM_RIGHT,
+          });
+        } finally {
+          setIsLoading(false);
         }
       } else {
         fetchCourse();
       }
-    }, 300);
+    }, 220);
 
-    debouncedHandleCourseSearch();
-
+    debouncedSearch();
     return () => {
-      debouncedHandleCourseSearch.cancel();
+      debouncedSearch.cancel();
     };
-  }, [searchQuery, filterQuery]);
-
-  const handleSearchInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setSearchQuery(event.target.value);
-  };
-
-  const handleSelect = (data: string) => {
-    setFilterQuery(data);
-  };
-
-  if (isLoading) {
-    return (
-      <div className='text-customFontColorBlack  '>
-        <div className='pt-5 pb-5 pl-9 pr-9 mt-5 mx-auto flex justify-center'>
-          <div className='w-10/12 ml-2 pl-1 animate-pulse'>
-            <h1 className='text-3xl font-bold bg-gradient-to-r from-gray-300 to-gray-100 h-8 rounded'></h1>
-            <p className='text-gray-700 mt-2 bg-gradient-to-r from-gray-300 to-gray-100 h-4 rounded'></p>
-          </div>
-        </div>
-        <div className='mx-auto pl-10 pr-10  flex justify-center'>
-          <div className='w-10/12 pl-1 border-b-gray-100 border-b-2 mx-auto animate-pulse'>
-            <div className='flex flex-wrap'>
-              <div className='text-gray-900 rounded-lg px-2 py-2 mr-2 mb-2 cursor-pointer bg-gradient-to-r from-gray-300 to-gray-100 h-8 w-16'></div>
-              <div className='text-gray-900 rounded-lg px-4 py-2 mr-2 mb-2 cursor-pointer bg-gradient-to-r from-gray-300 to-gray-100 h-8 w-24'></div>
-              <div className='text-gray-900 rounded-lg px-4 py-2 mr-2 mb-2 cursor-pointer bg-gradient-to-r from-gray-300 to-gray-100 h-8 w-20'></div>
-              <div className='text-gray-900 rounded-lg px-4 py-2 mr-2 mb-2 cursor-pointer bg-gradient-to-r from-gray-300 to-gray-100 h-8 w-24'></div>
-            </div>
-          </div>
-        </div>
-
-        <div className=' mx-auto flex justify-center'>
-          <div className='w-10/12 '>
-            <div className='flex mt-3 flex-wrap justify-center'>
-              {[...Array(8)].map((_, index) => (
-                <div className='m-2 py-3' key={index}>
-                  <ShimmerCard />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  }, [searchQuery, selectedCategory]);
 
   return (
-    <div className='text-customFontColorBlack'>
-      <div className='pt-5 pb-5 pl-9 pr-9 mt-5 mx-auto flex justify-center'>
-        <div className='w-10/12 ml-2 pl-1'>
-          <h1 className='text-2xl lg:text-3xl font-bold'>
-            A broad selection of courses
-          </h1>
-          <p className='text-gray-700 md:text-lg sm:text-xs'>
-            Choose from over {courses?.length} online video courses with new
-            additions published every month
-          </p>
-        </div>
-      </div>
-      <div className='flex p-3 bg-gray-50 justify-center'>
-        <div className='p-5 flex flex-col md:flex-row  md:w-8/12 lg:w-6/12 gap-x-5 w-full'>
-          <FilterCoursesSelectBox handleSelect={handleSelect} />
-          <div className='relative w-full mt-2 p-2  md:w-1/2'>
-            <input
-              type='text'
-              value={searchQuery}
-              onChange={handleSearchInputChange}
-              className='p-1.5 pr-8 border rounded-md  border-gray-400 focus:outline-none focus:border-blue-500 h-10 w-full'
-              placeholder='Search Courses...'
-            />
-            <div className='absolute top-7 right-4 transform -translate-y-1/2 text-gray-400 cursor-pointer'>
-              <RiSearchLine size={24} />
+    <div className='bg-[#F5F5F7] min-h-screen'>
+      {/* Header & Filter Bar */}
+      <section className='bg-white border-b border-black/[0.06]'>
+        <div className='mx-auto max-w-6xl px-6 pt-12 pb-8'>
+          <div className='flex flex-col gap-6 md:flex-row md:items-end md:justify-between'>
+            <div>
+              <h1 className='text-3xl font-semibold tracking-[-0.03em] text-[#1D1D1F] sm:text-[42px] leading-tight'>
+                Courses
+              </h1>
+              <p className='mt-2 text-[16px] text-[#6E6E73]'>
+                {courses.length} structured video courses across engineering,
+                AI, cloud, and design.
+              </p>
+            </div>
+
+            <div className='relative w-full md:w-80'>
+              <RiSearchLine
+                className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86868B]'
+                size={17}
+              />
+              <input
+                type='text'
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className='w-full h-11 pl-10 pr-4 rounded-full bg-[#F5F5F7] border border-black/[0.06] text-[14px] text-[#1D1D1F] placeholder-[#86868B] focus:bg-white focus:border-[#0071E3] focus:outline-none focus:ring-4 focus:ring-[#0071E3]/15 transition-all'
+                placeholder='Search courses...'
+              />
             </div>
           </div>
-        </div>
-      </div>
-      <div className='mx-auto flex justify-center'>
-        <div className='w-10/12'>
-          <div className='flex mt-3  flex-wrap justify-center'>
-            {courses.length ? (
-              courses?.map((course: CourseInterface, index: number) => (
-                <Link to={course._id} key={course._id} className='mt-5'>
-                  <div className='m-2'>
-                    <CourseCard {...course} />
-                  </div>
-                </Link>
-              ))
-            ) : (
-              <div className='text-center pt-8 pb-14 mt-8'>
-                <MdSentimentDissatisfied
-                  className='mx-auto text-gray-500 mb-4'
-                  size={58}
-                />
-                <p className='text-gray-500 text-lg'>
-                  No results found for the search query.
-                </p>
-              </div>
-            )}
+
+          {/* Horizontal Category Pills */}
+          <div className='mt-7 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none'>
+            <button
+              type='button'
+              onClick={() => setSelectedCategory("")}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                selectedCategory === ""
+                  ? "bg-[#1D1D1F] text-white"
+                  : "bg-[#F5F5F7] text-[#6E6E73] hover:bg-black/[0.07] hover:text-[#1D1D1F]"
+              }`}
+            >
+              All
+            </button>
+            {categories.map((cat) => {
+              const active = selectedCategory === cat.name;
+              return (
+                <button
+                  key={cat._id}
+                  type='button'
+                  onClick={() => setSelectedCategory(cat.name)}
+                  className={`shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                    active
+                      ? "bg-[#1D1D1F] text-white"
+                      : "bg-[#F5F5F7] text-[#6E6E73] hover:bg-black/[0.07] hover:text-[#1D1D1F]"
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Course Grid */}
+      <section className='mx-auto max-w-6xl px-6 py-12'>
+        {isLoading ? (
+          <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <CourseSkeleton key={index} />
+            ))}
+          </div>
+        ) : courses.length > 0 ? (
+          <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+            {courses.map((course: CourseInterface) => (
+              <Link
+                to={course._id}
+                key={course._id}
+                className='block h-full'
+              >
+                <CourseCard {...course} />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className='rounded-2xl bg-white border border-black/[0.06] py-16 px-6 text-center'>
+            <h3 className='text-[17px] font-semibold text-[#1D1D1F]'>
+              No courses match your filters
+            </h3>
+            <p className='mt-1 text-[14px] text-[#6E6E73]'>
+              Try a different keyword or view all categories.
+            </p>
+            {(searchQuery || selectedCategory) && (
+              <button
+                type='button'
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("");
+                }}
+                className='apple-btn-secondary mt-5'
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 };
