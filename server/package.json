@@ -7,7 +7,7 @@
     "start": "node ./build/app.js",
     "build": "tsc",
     "dev": "nodemon ./src/app.ts",
-    "seed": "npx -y tsx ./src/seed.ts"
+    "seed": "npx -y tsx ./seeds/seed.ts"
   },
   "author": "abin t h",
   "license": "ISC",
