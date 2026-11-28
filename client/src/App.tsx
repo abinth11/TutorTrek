@@ -74,11 +74,13 @@ export const Student: React.FC = () => {
         />
       )}
       {isOnline ? (
-        <div className='bg-white font-sans'>
-          <div className={`${headerClassName}`}>
+        <div className='bg-[#F5F5F7] text-[#1D1D1F] min-h-screen flex flex-col font-sans'>
+          <div className='sticky top-0 z-50'>
             <StudentHeader />
           </div>
-          <Outlet />
+          <main className='flex-1'>
+            <Outlet />
+          </main>
           {footerVisible && <StudentFooter />}
         </div>
       ) : (

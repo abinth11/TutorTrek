@@ -1,32 +1,53 @@
 import React from "react";
-import ViewInstructorsCardShimmer from "./view-instructors-card-shimmer";
 
-const Shimmer = () => {
+const ShimmerListAllInstructors: React.FC = () => {
   return (
-    <div className='h-full pb-7'>
-      <div className='h-1/3 p-12 flex flex-col w-full bg-skyBlueCustom items-center justify-center animate-pulse'>
-        <div className='block text-center'>
-          <h1 className='p-2 text-customFontColorBlack md:text-4xl sm:text-4xl font-bold bg-gray-300 rounded w-60 h-8 mb-4'></h1>
-        </div>
-        <div className='block text-center'>
-          <p className='text-customFontColorBlack md:text-xl sm:text-4xl font-semibold bg-gray-300 rounded w-64 h-4'></p>
-        </div>
-      </div>
-      <div>
-        <div className='flex p-3 bg-white justify-center'>
-          <div className='p-5 flex'>
-            <div className='w-52 mr-5 h-10 bg-gray-300 rounded animate-pulse mb-5'></div>
-            <div className='w-52 h-10 bg-gray-300 rounded animate-pulse'></div>
+    <div className='bg-[#F5F5F7] min-h-screen animate-pulse'>
+      <section className='bg-white border-b border-black/[0.06]'>
+        <div className='mx-auto max-w-6xl px-6 pt-12 pb-8'>
+          <div className='flex flex-col gap-6 md:flex-row md:items-end md:justify-between'>
+            <div className='space-y-2.5'>
+              <div className='h-10 w-36 rounded-lg bg-black/[0.08]' />
+              <div className='h-4 w-80 rounded bg-black/[0.05]' />
+            </div>
+            <div className='h-11 w-full md:w-80 rounded-full bg-black/[0.06]' />
+          </div>
+          <div className='mt-7 flex gap-2'>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className='h-8 w-24 rounded-full bg-black/[0.06]' />
+            ))}
           </div>
         </div>
-        <div className='p-10 flex items-center gap-y-10 bg-gray-50 justify-evenly flex-wrap'>
+      </section>
+
+      <section className='mx-auto max-w-6xl px-6 py-12'>
+        <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
           {Array.from({ length: 6 }).map((_, index) => (
-            <ViewInstructorsCardShimmer key={index} />
+            <div
+              key={index}
+              className='rounded-2xl bg-white border border-black/[0.06] p-6 space-y-4'
+            >
+              <div className='flex items-center gap-4'>
+                <div className='h-16 w-16 rounded-full bg-black/[0.08] shrink-0' />
+                <div className='flex-1 space-y-2'>
+                  <div className='h-4 w-32 rounded bg-black/[0.08]' />
+                  <div className='h-3 w-44 rounded bg-black/[0.05]' />
+                </div>
+              </div>
+              <div className='space-y-2'>
+                <div className='h-3.5 w-full rounded bg-black/[0.05]' />
+                <div className='h-3.5 w-5/6 rounded bg-black/[0.05]' />
+              </div>
+              <div className='flex gap-2 pt-3 border-t border-black/[0.05]'>
+                <div className='h-6 w-20 rounded-full bg-black/[0.06]' />
+                <div className='h-6 w-24 rounded-full bg-black/[0.06]' />
+              </div>
+            </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 };
 
-export default Shimmer;
+export default ShimmerListAllInstructors;

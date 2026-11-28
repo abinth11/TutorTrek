@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Web Development",
+    "description": "Production frontend, backend, and full-stack web engineering with TypeScript, React, Next.js, Node.js, and modern CSS.",
+    "daysAgo": 350
+  },
+  {
+    "name": "Data Science & AI",
+    "description": "Applied machine learning, deep learning with PyTorch, data analytics, LLM engineering, and evaluation pipelines in Python.",
+    "daysAgo": 340
+  },
+  {
+    "name": "Mobile Development",
+    "description": "Native iOS with SwiftUI, cross-platform apps with React Native and Flutter, offline sync, and App Store delivery.",
+    "daysAgo": 330
+  },
+  {
+    "name": "Cloud & DevOps",
+    "description": "Container orchestration with Docker and Kubernetes, Terraform infrastructure as code, CI/CD pipelines, and observability.",
+    "daysAgo": 320
+  },
+  {
+    "name": "UI/UX Design",
+    "description": "Product design, Figma design systems, typography, interaction craft, user research, and WCAG accessibility.",
+    "daysAgo": 310
+  },
+  {
+    "name": "Cybersecurity",
+    "description": "Web application security, OWASP penetration testing, cloud IAM hardening, threat modeling, and zero-trust architecture.",
+    "daysAgo": 300
+  },
+  {
+    "name": "System Design",
+    "description": "High-throughput distributed systems, caching, sharding, event streaming, fault tolerance, and architecture reviews.",
+    "daysAgo": 290
+  },
+  {
+    "name": "Databases & SQL",
+    "description": "PostgreSQL internals, query plan optimization, MongoDB aggregation pipelines, data modeling, and zero-downtime migrations.",
+    "daysAgo": 280
+  },
+  {
+    "name": "Algorithms & Interviews",
+    "description": "Data structures, dynamic programming, graph algorithms, concurrency patterns, and technical interview mastery.",
+    "daysAgo": 270
+  },
+  {
+    "name": "Product & Engineering",
+    "description": "Engineering leadership, technical specifications, agile delivery, product analytics, and software testing strategies.",
+    "daysAgo": 260
+  }
+]

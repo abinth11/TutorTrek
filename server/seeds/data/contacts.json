@@ -1,0 +1,18 @@
+[
+  { "name": "Rohan Mehta", "email": "rohan.mehta@acme-eng.io", "message": "We have a 35-person backend engineering org and would love team licensing for the Distributed Systems and PostgreSQL tracks.", "daysAgo": 45 },
+  { "name": "Claire Dubois", "email": "claire.dubois@datastack.fr", "message": "I submitted my instructor application for Data Engineering — could you share the typical verification turnaround?", "daysAgo": 38 },
+  { "name": "Jordan Lee", "email": "jordan.lee@northstar.dev", "message": "Loved the free Modern CSS and Product Typography workshops! Any plans to add a Rust systems programming track?", "daysAgo": 32 },
+  { "name": "Ananya Sharma", "email": "ananya.sharma@finpay.in", "message": "Can we generate GST-compliant PDF invoices automatically after enrolling for company L&D reimbursements?", "daysAgo": 27 },
+  { "name": "Mateo Silva", "email": "mateo.silva@cloudcraft.co", "message": "Would love offline lesson downloads in a future mobile app release so I can watch on flights.", "daysAgo": 24 },
+  { "name": "Rachel Green", "email": "rachel.green@brightlabs.com", "message": "Do students retain lifetime access when instructors add new lessons or update course materials?", "daysAgo": 21 },
+  { "name": "Tariq Mansour", "email": "tariq.mansour@edubridge.org", "message": "Our non-profit sponsors scholarships for 50 university students each semester. Who can we speak with about partner pricing?", "daysAgo": 18 },
+  { "name": "Emily Zhao", "email": "emily.zhao@linearflow.io", "message": "The PostgreSQL Internals and System Design Interview workshops directly helped me land a Senior Backend offer. Thank you!", "daysAgo": 15 },
+  { "name": "Jonas Lind", "email": "jonas.lind@nordiccloud.se", "message": "Is there an API or SSO (SAML/OIDC) integration available for enterprise learning portals?", "daysAgo": 12 },
+  { "name": "Deepika Nair", "email": "deepika.nair@keralatech.in", "message": "Are completion certificates verifiable via a public URL that we can attach to LinkedIn profiles?", "daysAgo": 10 },
+  { "name": "Samuel Adeyemi", "email": "samuel.adeyemi@paygrid.ng", "message": "Quick feedback: the Playwright runtime crawler lesson saved our QA team hours this week!", "daysAgo": 8 },
+  { "name": "Hannah Kim", "email": "hannah.kim@studiohaus.kr", "message": "Could we get closed captions / downloadable transcripts added to the Figma Design Systems course?", "daysAgo": 6 },
+  { "name": "Lucas Fernandez", "email": "lucas.fernandez@mercadodev.ar", "message": "We had a corporate card decline on first try and retry succeeded — just confirming our seat is active.", "daysAgo": 4 },
+  { "name": "Fatima Al-Sayed", "email": "fatima.alsayed@gulfai.ae", "message": "Interested in commissioning a private cohort workshop on LLM Agents & Evals for our applied AI team.", "daysAgo": 3 },
+  { "name": "Owen Gallagher", "email": "owen.gallagher@dublinops.ie", "message": "The Terraform & AWS IaC course modules are super clean. Any chance of a follow-up on AWS EKS + Karpenter?", "daysAgo": 2 },
+  { "name": "Meera Krishnan", "email": "meera.krishnan@velox.io", "message": "Just wanted to say the redesigned course player and lesson quizzes feel fast, calm, and distraction-free.", "daysAgo": 1 }
+]

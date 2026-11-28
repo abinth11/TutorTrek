@@ -5,16 +5,18 @@ import { studentLoginValidationSchema } from "../../../validations/auth/studentL
 import { toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
 import GoogleAuthComponent from "../../common/google-auth-component";
-import { useDispatch } from "react-redux";
-import { setToken } from "../../../redux/reducers/authSlice";
-import { useSelector } from "react-redux";
-import { selectIsLoggedIn } from "../../../redux/reducers/authSlice";
-import { APP_LOGO } from "../../../constants/common";
-import { selectUserType } from "../../../redux/reducers/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setToken,
+  selectIsLoggedIn,
+  selectUserType,
+} from "../../../redux/reducers/authSlice";
+import BrandLogo from "../../common/brand-logo";
+
 const StudentLoginPage: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const user = useSelector(selectUserType)
+  const user = useSelector(selectUserType);
   const isLoggedIn = useSelector(selectIsLoggedIn);
 
   const handleSubmit = async (studentInfo: any) => {
@@ -24,120 +26,141 @@ const StudentLoginPage: React.FC = () => {
         accessToken,
         refreshToken,
       }: { accessToken: string; refreshToken: string } = response.data;
-      dispatch(setToken({ accessToken, refreshToken,userType:"student" }));
-      response?.data?.status === "success" && navigate("/");
+      dispatch(setToken({ accessToken, refreshToken, userType: "student" }));
+      if (response?.data?.status === "success") {
+        navigate("/");
+      }
     } catch (error: any) {
-      toast.error(error?.data?.message, {
+      toast.error(error?.data?.message || "Invalid email or password", {
         position: toast.POSITION.BOTTOM_RIGHT,
       });
     }
   };
 
   useEffect(() => {
-    if (isLoggedIn&&user==="student") {  
+    if (isLoggedIn && user === "student") {
       navigate("/");
     }
-  }, [isLoggedIn, navigate]);
+  }, [isLoggedIn, user, navigate]);
 
   return (
-    <div className="m-5 ">
-      <div className='flex justify-center items-center mt-16  text-customFontColorBlack'>
-        <div className='bg-white rounded-lg mx-4 shadow-xl border p-8 w-full max-w-md md:mx-auto md:p-10 lg:p-12'>
-          <div className='sm:mx-auto sm:w-full sm:max-w-sm'>
-            <img
-              className='mx-auto h-10 w-auto'
-              src={APP_LOGO}
-              alt='Your Company'
-            />
-            <h2 className='mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900'>
+    <div className='min-h-screen bg-[#F5F5F7] flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8'>
+      <div className='mx-auto w-full max-w-md'>
+        <div className='mb-4'>
+          <Link
+            to='/'
+            className='text-[13px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors'
+          >
+            &lsaquo; Back to TutorTrek
+          </Link>
+        </div>
+        <div className='rounded-2xl bg-white border border-black/[0.06] p-8 sm:p-10 shadow-appleSm'>
+          <div className='text-center'>
+            <Link to='/' className='inline-flex items-center justify-center'>
+              <BrandLogo size='md' />
+            </Link>
+            <h1 className='mt-6 text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]'>
               Sign in to your account
-            </h2>
+            </h1>
+            <p className='mt-1.5 text-[14px] text-[#6E6E73]'>
+              Continue learning where you left off.
+            </p>
           </div>
+
           <Formik
             initialValues={{ email: "", password: "" }}
             validationSchema={studentLoginValidationSchema}
             onSubmit={handleSubmit}
           >
-            <Form className='mt-10 space-y-6'>
-              <div>
-                <label
-                  htmlFor='email'
-                  className='block text-sm font-medium leading-6 text-gray-900'
-                >
-                  Email address
-                </label>
-                <div className='mt-2'>
+            {({ isSubmitting }) => (
+              <Form className='mt-8 space-y-5'>
+                <div>
+                  <label
+                    htmlFor='email'
+                    className='block text-[13px] font-medium text-[#1D1D1F] mb-1.5'
+                  >
+                    Email address
+                  </label>
                   <Field
                     id='email'
                     name='email'
                     type='email'
                     autoComplete='email'
+                    placeholder='you@example.com'
                     required
-                    className=' pl-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-700 focus-visible:outline-none focus-visible:ring-blue-600 sm:text-sm sm:leading-6'
+                    className='apple-input'
                   />
                   <ErrorMessage
                     name='email'
                     component='div'
-                    className='text-red-500 text-sm'
+                    className='mt-1 text-[12px] text-[#FF3B30]'
                   />
                 </div>
-              </div>
 
-              <div>
-                <div className='flex items-center justify-between'>
-                  <label
-                    htmlFor='password'
-                    className='block text-sm font-medium leading-6 text-gray-900'
-                  >
-                    Password
-                  </label>
-                  <div className='text-sm'>
-                    <a
-                      href='/'
-                      className='font-semibold text-blue-600 hover:text-indigo-500'
+                <div>
+                  <div className='flex items-center justify-between mb-1.5'>
+                    <label
+                      htmlFor='password'
+                      className='block text-[13px] font-medium text-[#1D1D1F]'
                     >
-                      Forgot password?
-                    </a>
+                      Password
+                    </label>
+                    <Link
+                      to='/contact'
+                      className='text-[12px] font-medium text-[#0071E3] hover:underline'
+                    >
+                      Need help?
+                    </Link>
                   </div>
-                </div>
-                <div className='mt-2'>
                   <Field
                     id='password'
                     name='password'
                     type='password'
                     autoComplete='current-password'
+                    placeholder='Enter your password'
                     required
-                    className='pl-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-blue-600 sm:text-sm sm:leading-6'
+                    className='apple-input'
                   />
                   <ErrorMessage
                     name='password'
                     component='div'
-                    className='text-red-500 text-sm'
+                    className='mt-1 text-[12px] text-[#FF3B30]'
                   />
                 </div>
-              </div>
 
-              <div>
-                <div className="m-5">
-                <GoogleAuthComponent />
-                </div>
                 <button
                   type='submit'
-                  className='flex w-full justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
+                  disabled={isSubmitting}
+                  className='apple-btn-primary w-full mt-2'
                 >
-                  Sign in
+                  {isSubmitting ? "Signing in..." : "Sign In"}
                 </button>
-              </div>
-            </Form>
+
+                <div className='relative py-2'>
+                  <div className='absolute inset-0 flex items-center'>
+                    <div className='w-full border-t border-black/[0.08]' />
+                  </div>
+                  <div className='relative flex justify-center text-[12px]'>
+                    <span className='bg-white px-3 text-[#6E6E73]'>
+                      or continue with
+                    </span>
+                  </div>
+                </div>
+
+                <div className='flex justify-center'>
+                  <GoogleAuthComponent />
+                </div>
+              </Form>
+            )}
           </Formik>
 
-          <p className='mt-10 text-center text-sm text-gray-500'>
-            Do not have an account?
+          <p className='mt-8 text-center text-[13px] text-[#6E6E73]'>
+            New to TutorTrek?{" "}
             <Link
               to='/register'
-              className='font-semibold leading-6 text-blue-600 hover:text-indigo-500'
+              className='font-medium text-[#0071E3] hover:underline'
             >
-              &nbsp; Sign up
+              Create an account
             </Link>
           </p>
         </div>

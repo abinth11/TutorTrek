@@ -1,0 +1,342 @@
+[
+  {
+    "firstName": "Elena",
+    "lastName": "Rostova",
+    "email": "elena.rostova@tutortrek.com",
+    "mobile": "9876543210",
+    "qualification": "M.S. in Computer Science, Stanford University",
+    "subjects": [
+      "Web Development",
+      "System Design"
+    ],
+    "experience": "10 years as Staff Software Engineer at Stripe & Vercel",
+    "skills": "TypeScript, React, Next.js, Node.js, Clean Architecture, GraphQL, PostgreSQL",
+    "about": "Staff engineer and educator focused on maintainable full-stack TypeScript systems. Over the past decade I have architected checkout flows handling millions of daily transactions and mentored over 40 engineers into senior and staff roles.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 340,
+    "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
+    "cert": "AWS Solutions Architect Professional"
+  },
+  {
+    "firstName": "Marcus",
+    "lastName": "Vance",
+    "email": "marcus.vance@tutortrek.com",
+    "mobile": "9876543211",
+    "qualification": "Ph.D. in Machine Learning, Carnegie Mellon University",
+    "subjects": [
+      "Data Science & AI",
+      "Databases & SQL"
+    ],
+    "experience": "9 years leading Applied ML teams in healthcare and fintech",
+    "skills": "Python, PyTorch, Scikit-Learn, Transformers, RAG, Pandas, Analytical SQL",
+    "about": "Former applied research lead turning mathematical ML theory into dependable production models. My courses emphasize clean experimental design, honest evaluation metrics, and runnable Python notebooks over black-box hype.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 325,
+    "photo": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80",
+    "cert": "Deep Learning Specialization Certificate"
+  },
+  {
+    "firstName": "Priya",
+    "lastName": "Nair",
+    "email": "priya.nair@tutortrek.com",
+    "mobile": "9876543212",
+    "qualification": "B.Des in Interaction Design, National Institute of Design",
+    "subjects": [
+      "UI/UX Design",
+      "Mobile Development"
+    ],
+    "experience": "8 years as Principal Product Designer for SaaS and consumer apps",
+    "skills": "Figma, Design Systems, Typography, User Research, Prototyping, WCAG Accessibility",
+    "about": "Principal product designer who has built multi-brand design systems used by 60+ engineers. I teach visual hierarchy, optical spacing, and practical Figma workflows that translate cleanly into production code.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 310,
+    "photo": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80",
+    "cert": "Nielsen Norman Group UX Master Certification"
+  },
+  {
+    "firstName": "David",
+    "lastName": "Kim",
+    "email": "david.kim@tutortrek.com",
+    "mobile": "9876543213",
+    "qualification": "B.S. in Electrical Engineering & CS, UC Berkeley",
+    "subjects": [
+      "Cloud & DevOps",
+      "Cybersecurity"
+    ],
+    "experience": "10 years as Principal SRE and Cloud Security Architect",
+    "skills": "Kubernetes, Docker, AWS, Linux, OWASP, Zero Trust, Prometheus",
+    "about": "Infrastructure and security architect specializing in resilient Kubernetes platforms and offensive web security audits. Every lesson is grounded in real incident postmortems and reproducible local labs.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 295,
+    "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+    "cert": "Certified Kubernetes Administrator (CKA)"
+  },
+  {
+    "firstName": "Kenji",
+    "lastName": "Takahashi",
+    "email": "kenji.takahashi@tutortrek.com",
+    "mobile": "9876543215",
+    "qualification": "M.Eng in Software Engineering, University of Tokyo",
+    "subjects": [
+      "System Design",
+      "Databases & SQL"
+    ],
+    "experience": "12 years architecting global payment and messaging backends",
+    "skills": "Go, PostgreSQL, MongoDB, Redis, Kafka, gRPC, Sharding, Query Tuning",
+    "about": "Backend architect obsessed with database internals and predictable tail latency. I help engineers move past buzzwords to understand pages, locks, replication logs, and real capacity math.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 280,
+    "photo": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80",
+    "cert": "Google Cloud Professional Cloud Architect"
+  },
+  {
+    "firstName": "Amara",
+    "lastName": "Osei",
+    "email": "amara.osei@tutortrek.com",
+    "mobile": "9876543216",
+    "qualification": "B.S. in Computer Science, Imperial College London",
+    "subjects": [
+      "Mobile Development",
+      "Web Development"
+    ],
+    "experience": "9 years building flagship iOS, Android, and React Native apps",
+    "skills": "Swift, SwiftUI, React Native, Flutter, Expo, TypeScript, Core Animation",
+    "about": "Mobile engineering lead behind two Apple App Store Editors Choice apps. I teach fluid 120fps animations, offline-first local storage, and reliable release pipelines for iOS and Android.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 265,
+    "photo": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=400&q=80",
+    "cert": "Apple Certified iOS Developer"
+  },
+  {
+    "firstName": "Lucas",
+    "lastName": "Meyer",
+    "email": "lucas.meyer@tutortrek.com",
+    "mobile": "9876543217",
+    "qualification": "M.S. in Distributed Computing, ETH Zurich",
+    "subjects": [
+      "Cloud & DevOps",
+      "System Design"
+    ],
+    "experience": "11 years leading platform engineering and CI/CD reliability",
+    "skills": "Terraform, AWS, GitHub Actions, OpenTelemetry, Grafana, SRE",
+    "about": "Platform engineering director who believes boring, repeatable infrastructure is the ultimate competitive advantage. My courses cover modular IaC, observability, and calm on-call practices.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 250,
+    "photo": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80",
+    "cert": "HashiCorp Certified Terraform Associate"
+  },
+  {
+    "firstName": "Nadia",
+    "lastName": "Khoury",
+    "email": "nadia.khoury@tutortrek.com",
+    "mobile": "9876543218",
+    "qualification": "M.S. in Data Science, New York University",
+    "subjects": [
+      "Data Science & AI",
+      "Product & Engineering"
+    ],
+    "experience": "8 years building AI product experiences and evaluation harnesses",
+    "skills": "Python, LLM Agents, Tool Calling, Evaluation Suites, Prompt Engineering",
+    "about": "AI systems engineer bridging foundation model capabilities with deterministic product UX. I focus on structured outputs, automated evals, latency budgets, and production guardrails.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 235,
+    "photo": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
+    "cert": "TensorFlow Developer Certificate"
+  },
+  {
+    "firstName": "Rohan",
+    "lastName": "Kulkarni",
+    "email": "rohan.kulkarni@tutortrek.com",
+    "mobile": "9876543221",
+    "qualification": "B.Tech in Computer Science, IIT Delhi",
+    "subjects": [
+      "Algorithms & Interviews",
+      "System Design"
+    ],
+    "experience": "10 years at Google & Meta; conducted 350+ technical interviews",
+    "skills": "Algorithms, Data Structures, Dynamic Programming, C++, Python, TypeScript",
+    "about": "Former staff engineer and hiring committee member. Instead of memorizing 500 random problems, I teach the 14 repeatable algorithmic patterns and communication habits that consistently pass L5+ interviews.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 220,
+    "photo": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
+    "cert": "ICPC World Finalist Mentor"
+  },
+  {
+    "firstName": "Clara",
+    "lastName": "Lindholm",
+    "email": "clara.lindholm@tutortrek.com",
+    "mobile": "9876543222",
+    "qualification": "M.S. in Human-Computer Interaction, KTH Royal Institute",
+    "subjects": [
+      "Product & Engineering",
+      "UI/UX Design"
+    ],
+    "experience": "11 years as VP of Product & Engineering Manager in Stockholm and London",
+    "skills": "Product Strategy, RFC Writing, Roadmapping, Metrics, Engineering Management",
+    "about": "Product and engineering leader helping senior individual contributors grow into effective tech leads and product-minded engineers who ship measurable customer outcomes.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 205,
+    "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+    "cert": "Reforge Product Strategy Alumni"
+  },
+  {
+    "firstName": "Mateo",
+    "lastName": "Rojas",
+    "email": "mateo.rojas@tutortrek.com",
+    "mobile": "9876543223",
+    "qualification": "B.S. in Computer Engineering, University of Waterloo",
+    "subjects": [
+      "Web Development",
+      "Product & Engineering"
+    ],
+    "experience": "8 years specializing in web performance, testing, and Node.js APIs",
+    "skills": "Playwright, Vitest, Node.js, GraphQL, Web Performance, Accessibility",
+    "about": "Testing and web performance specialist who loves turning flaky test suites into fast, high-confidence CI pipelines that let teams deploy twenty times a day.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 190,
+    "photo": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80",
+    "cert": "Google Web Performance Specialist"
+  },
+  {
+    "firstName": "Aisha",
+    "lastName": "Bello",
+    "email": "aisha.bello@tutortrek.com",
+    "mobile": "9876543224",
+    "qualification": "M.S. in Computer Science, University of Toronto",
+    "subjects": [
+      "Mobile Development",
+      "UI/UX Design"
+    ],
+    "experience": "7 years leading cross-platform Flutter & mobile architecture teams",
+    "skills": "Flutter, Dart, Riverpod, Animations, Firebase, Mobile Accessibility",
+    "about": "Cross-platform mobile architect building high-craft fintech and health apps with Flutter and Dart. My lessons focus on clean state management, custom painters, and smooth frame pacing.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 175,
+    "photo": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
+    "cert": "Google Associate Android & Flutter Developer"
+  },
+  {
+    "firstName": "Henrik",
+    "lastName": "Solberg",
+    "email": "henrik.solberg@tutortrek.com",
+    "mobile": "9876543225",
+    "qualification": "M.S. in Information Security, NTNU",
+    "subjects": [
+      "Cybersecurity",
+      "Cloud & DevOps"
+    ],
+    "experience": "9 years in DevSecOps, supply-chain security, and incident response",
+    "skills": "Threat Modeling, SBOM, OIDC, Falco, Linux Hardening, Incident Response",
+    "about": "Security engineer focused on practical defense-in-depth for cloud-native engineering teams. I teach security controls developers actually want to adopt.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 160,
+    "photo": "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=400&q=80",
+    "cert": "Certified Information Systems Security Professional (CISSP)"
+  },
+  {
+    "firstName": "Mei",
+    "lastName": "Lin",
+    "email": "mei.lin@tutortrek.com",
+    "mobile": "9876543226",
+    "qualification": "Ph.D. in Computer Systems, MIT",
+    "subjects": [
+      "Databases & SQL",
+      "Algorithms & Interviews"
+    ],
+    "experience": "8 years building distributed SQL engines and OLAP storage layers",
+    "skills": "SQL, ClickHouse, DuckDB, Storage Engines, LSM-Trees, B-Trees, Rust",
+    "about": "Database kernel engineer passionate about demystifying how modern analytical and transactional databases store, compress, and query billions of rows in milliseconds.",
+    "isVerified": true,
+    "isBlocked": false,
+    "days": 145,
+    "photo": "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=400&q=80",
+    "cert": "CMU Database Systems Distinguished Alumni"
+  },
+  {
+    "firstName": "Sofia",
+    "lastName": "Alvarez",
+    "email": "sofia.alvarez@tutortrek.com",
+    "mobile": "9876543214",
+    "qualification": "M.S. in Information Security, Georgia Tech",
+    "subjects": [
+      "Cybersecurity"
+    ],
+    "experience": "6 years as Lead Penetration Tester & Red Team Engineer",
+    "skills": "OWASP Top 10, Burp Suite, Network Security, Threat Modeling",
+    "about": "Training developers and security analysts to think like attackers and build resilient defenses.",
+    "isVerified": false,
+    "isBlocked": false,
+    "days": 5,
+    "photo": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+    "cert": "Offensive Security Certified Professional (OSCP)"
+  },
+  {
+    "firstName": "Vikram",
+    "lastName": "Desai",
+    "email": "vikram.desai@tutortrek.com",
+    "mobile": "9876543219",
+    "qualification": "B.Tech in Computer Science, IIT Bombay",
+    "subjects": [
+      "Databases & SQL",
+      "System Design"
+    ],
+    "experience": "9 years as Staff Database Reliability Engineer",
+    "skills": "PostgreSQL, MySQL, ClickHouse, Query Tuning, Replication",
+    "about": "Helping backend engineers master database internals, indexing, and zero-downtime migrations.",
+    "isVerified": false,
+    "isBlocked": false,
+    "days": 3,
+    "photo": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80",
+    "cert": "PostgreSQL Certified Professional"
+  },
+  {
+    "firstName": "Camille",
+    "lastName": "Laurent",
+    "email": "camille.laurent@tutortrek.com",
+    "mobile": "9876543227",
+    "qualification": "M.Des in Digital Product Design, Les Gobelins",
+    "subjects": [
+      "UI/UX Design"
+    ],
+    "experience": "7 years designing creative tools and design systems in Paris",
+    "skills": "Figma, Motion Design, Design Tokens, Accessibility, Brand Systems",
+    "about": "Teaching thoughtful motion choreography and micro-interactions for web and mobile products.",
+    "isVerified": false,
+    "isBlocked": false,
+    "days": 1,
+    "photo": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
+    "cert": "Interaction Design Foundation Master"
+  },
+  {
+    "firstName": "Derek",
+    "lastName": "Hollis",
+    "email": "derek.hollis@tutortrek.com",
+    "mobile": "9876543220",
+    "qualification": "B.S. in Information Technology",
+    "subjects": [
+      "Web Development"
+    ],
+    "experience": "4 years freelance web developer",
+    "skills": "HTML, CSS, JavaScript",
+    "about": "Web development tutorials and templates.",
+    "isVerified": true,
+    "isBlocked": true,
+    "blockedReason": "Uploaded copyrighted third-party course material.",
+    "days": 90,
+    "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
+    "cert": "Web Foundations Certificate"
+  }
+]

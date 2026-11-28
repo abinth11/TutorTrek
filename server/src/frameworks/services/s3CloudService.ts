@@ -21,14 +21,12 @@ const cloudFront = new CloudFrontClient({
 });
 
 const SAMPLE_VIDEO_URLS: Record<string, string> = {
-  'sample-video-1':
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+  'sample-video-1': 'https://media.w3.org/2010/05/sintel/trailer.mp4',
   'sample-video-2':
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-  'sample-video-3':
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+  'sample-video-3': 'https://media.w3.org/2010/05/sintel/trailer.mp4',
   'sample-video-4':
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+    'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
 };
 
 const resolveDirectUrl = (fileKey: string): string | null => {

@@ -2,34 +2,37 @@ import React from "react";
 
 const ShimmerEffectWatchLessons: React.FC = () => {
   return (
-    <div className="flex h-screen pb-16">
-      <div className="md:w-3/4 w-full overflow-y-scroll scrollbar-track-blue-gray-50 scrollbar-thumb-gray-400 scrollbar-thin scrollbar-h-md">
-        <div className="h-3/4 bg-gray-200 rounded-lg p-4"></div>
-        <div className="bg-gray-200 p-3">
-          <ul className="flex p-3">
-            <li className="ml-5 cursor-pointer w-20 h-4 bg-gray-300 rounded-md"></li>
-            <li className="ml-6 cursor-pointer w-20 h-4 bg-gray-300 rounded-md"></li>
-            <li className="ml-6 cursor-pointer w-20 h-4 bg-gray-300 rounded-md"></li>
-          </ul>
+    <div className='bg-[#F5F5F7] min-h-screen animate-pulse'>
+      <div className='mx-auto max-w-6xl px-6 py-6'>
+        <div className='mb-4 flex items-center justify-between'>
+          <div className='h-3.5 w-28 rounded bg-black/[0.06]' />
+          <div className='h-3.5 w-52 rounded bg-black/[0.05]' />
         </div>
-        <div className="p-5 ">
-          <h2 className="w-1/4 h-4 mb-3 bg-gray-300 rounded-md"></h2>
-          <h3 className="w-full h-20 bg-gray-300 rounded"></h3>
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
+          <div className='lg:col-span-8 space-y-6'>
+            <div className='aspect-video w-full rounded-2xl bg-black/[0.12]' />
+            <div className='rounded-2xl bg-white border border-black/[0.06] p-6 space-y-4'>
+              <div className='h-6 w-2/3 rounded bg-black/[0.08]' />
+              <div className='h-10 w-64 rounded-full bg-black/[0.05]' />
+              <div className='h-4 w-full rounded bg-black/[0.05]' />
+              <div className='h-4 w-5/6 rounded bg-black/[0.05]' />
+            </div>
+          </div>
+          <div className='lg:col-span-4'>
+            <div className='rounded-2xl bg-white border border-black/[0.06] p-5 space-y-4'>
+              <div className='h-5 w-32 rounded bg-black/[0.08]' />
+              {[1, 2, 3].map((i) => (
+                <div key={i} className='flex items-center gap-3'>
+                  <div className='h-7 w-7 rounded-full bg-black/[0.07]' />
+                  <div className='flex-1 space-y-1.5'>
+                    <div className='h-4 w-5/6 rounded bg-black/[0.07]' />
+                    <div className='h-3 w-16 rounded bg-black/[0.05]' />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="w-1/4 hidden md:block flex-grow overflow-y-scroll scrollbar-thumb-gray-400 scrollbar-rounded scrollbar-track-gray-200 scrollbar-thin">
-        <h1 className="font-semibold text-blue-gray-800 text-2xl border-b border-gray-300 p-2 bg-gray-200 rounded"></h1>
-        <ul>
-          <li className="p-6 border-b flex items-center cursor-pointer hover:bg-blue-gray-50">
-            <span className="flex-1 w-2/3 h-4 bg-gray-300 rounded"></span>
-          </li>
-          <li className="p-6 border-b flex items-center cursor-pointer hover:bg-blue-gray-50">
-            <span className="flex-1 w-2/3 h-4 bg-gray-300 rounded"></span>
-          </li>
-          <li className="p-6 border-b flex items-center cursor-pointer hover:bg-blue-gray-50">
-            <span className="flex-1 w-2/3 h-4 bg-gray-300 rounded"></span>
-          </li>
-        </ul>
       </div>
     </div>
   );

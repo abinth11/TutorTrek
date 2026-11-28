@@ -6,6 +6,7 @@ import { instructorRegistrationValidationSchema } from "../../../validations/aut
 import { PhotoIcon } from "@heroicons/react/24/solid";
 import { InstructorRegisterDataInterface } from "../../../api/types/instructor/auth-interface";
 import SpinnerDialog from "../../common/spinner-page";
+import BrandLogo from "../../common/brand-logo";
 const initialValues = {
   firstName: "",
   lastName: "",
@@ -67,12 +68,12 @@ const InstructorRegistrationPage: React.FC = () => {
         {isUploading && <SpinnerDialog isUploading={isUploading} />}
         <div className=' w-2/3 ml-2 mt-6 mb-8 border p-10 shadow-xl rounded-lg'>
           <div className='sm:mx-auto sm:w-full sm:max-w-sm'>
-            <img
-              className='mx-auto h-10 w-auto'
-              src='https://tailwindui.com/img/logos/mark.svg?color=indigo&shade=600'
-              alt='Your Company'
-            />
-            <h2 className='mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900'></h2>
+            <div className='flex justify-center'>
+              <BrandLogo size='lg' />
+            </div>
+            <h2 className='mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900'>
+              Instructor Application
+            </h2>
           </div>
           <Formik
             initialValues={initialValues}

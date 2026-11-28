@@ -4,10 +4,18 @@ import { toast } from "react-toastify";
 import { googleLogin } from "../../api/endpoints/auth/student-auth";
 import { useDispatch } from "react-redux";
 import { setToken } from "../../redux/reducers/authSlice";
+import CONFIG_KEYS from "../../config";
 
-function GoogleAuthComponent(): JSX.Element {
+function GoogleAuthComponent(): JSX.Element | null {
   const navigate = useNavigate();
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
+
+  const clientId = CONFIG_KEYS.GOOGLE_AUTH_CLIENT_ID || "";
+  const isGoogleConfigured = clientId.endsWith(".apps.googleusercontent.com");
+
+  if (!isGoogleConfigured) {
+    return null;
+  }
 
   const errorMessage = (): void => {
     toast.error("error from google login", {

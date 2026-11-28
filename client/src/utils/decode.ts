@@ -12,11 +12,12 @@ interface DecodedToken extends JwtPayload {
 }
 
 const decodeJwtToken = (jwtToken: string): DecodedToken | null => {
+  if (!jwtToken || typeof jwtToken !== "string" || jwtToken.split(".").length !== 3) {
+    return null;
+  }
   try {
-    const decodedToken = jwtDecode<DecodedToken>(jwtToken);
-    return decodedToken;
-  } catch (error) {
-    console.error("Error decoding JWT token:", error);
+    return jwtDecode<DecodedToken>(jwtToken);
+  } catch {
     return null;
   }
 };
