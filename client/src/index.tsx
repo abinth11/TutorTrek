@@ -11,6 +11,7 @@ import { ToastContainer } from "react-toastify";
 import Modal from "react-modal";
 import CONFIG_KEYS from "./config";
 import { PersistGate } from "redux-persist/integration/react";
+import SplashScreen from "./components/common/splash-screen";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
@@ -21,7 +22,7 @@ root.render(
   <React.StrictMode>
     <GoogleOAuthProvider clientId={CONFIG_KEYS.GOOGLE_AUTH_CLIENT_ID}>
       <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
+        <PersistGate loading={<SplashScreen />} persistor={persistor}>
           <ThemeProvider>
             <RouterProvider router={AppRouter} />
             <ToastContainer />

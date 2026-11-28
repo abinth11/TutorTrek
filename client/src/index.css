@@ -110,9 +110,26 @@
   }
 }
 
+@keyframes tutortrek-splash-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.tutortrek-splash-bar {
+  animation: tutortrek-splash-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .tutortrek-splash-bar {
+    animation: none;
+    transform: translateX(50%);
   }
   .apple-card,
   .apple-btn-primary,
