@@ -1,22 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import ProfileForm from "./profile-form";
 import ChangePasswordForm from "./password-form";
-import { fetchStudentData } from "../../../redux/reducers/studentSlice";
-import { useDispatch } from "react-redux";
 import { FiEdit } from "react-icons/fi";
 
-type Props = {};
-
-const InstructorProfile: React.FC = (props: Props) => {
-  const dispatch = useDispatch();
+const InstructorProfile: React.FC = () => {
   const [editMode, setEditMode] = useState(false);
 
-  useEffect(() => {
-    dispatch(fetchStudentData());
-  }, [dispatch]);
-
   const handleEditClick = () => {
-    setEditMode(true);  
+    setEditMode(true);
   };
 
   return (

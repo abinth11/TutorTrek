@@ -152,7 +152,7 @@ const CombinedForm: React.FC = () => {
                     className='pl-2 block w-80 rounded-md border-0 py-2.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-700 focus-visible:outline-none focus-visible:ring-blue-600 sm:text-sm sm:leading-6'
                   >
                     {categories?.map(({ _id, name }, index) => (
-                      <option selected={index === 0} key={_id}>
+                      <option key={_id} value={name}>
                         {name}
                       </option>
                     ))}
@@ -177,7 +177,7 @@ const CombinedForm: React.FC = () => {
                     name='level'
                     className='pl-2 block w-80 rounded-md border-0 py-2.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-700 focus-visible:outline-none focus-visible:ring-blue-600 sm:text-sm sm:leading-6'
                   >
-                    <option value='easy' selected>
+                    <option value='easy'>
                       Easy
                     </option>
                     <option value='medium'>Medium</option>

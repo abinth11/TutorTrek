@@ -241,7 +241,7 @@ const ListCourseForInstructors: React.FC = () => {
                 <td className='p-4 text-center' colSpan={TABLE_HEAD.length}>
                   <div className='flex items-center justify-center gap-2'>
                     <ExclamationCircleIcon className='h-6 w-6 text-blue-gray-400' />
-                    <Typography variant='body' color='blue-gray'>
+                    <Typography variant='paragraph' color='blue-gray'>
                       No results found for your search query.
                     </Typography>
                   </div>

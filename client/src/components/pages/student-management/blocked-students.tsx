@@ -115,13 +115,15 @@ const BlockedStudents: React.FC<Props> = ({ updated, setUpdated }) => {
           <tbody className=''>
             {currentData.length === 0 ? (
               <tr className='p-5'>
-                <Typography
-                  color='gray'
-                  variant='h6'
-                  className='mt-1 p-2 font-normal'
-                >
-                  No blocked students found
-                </Typography>
+                <td colSpan={TABLE_HEAD.length} className='p-4 text-center'>
+                  <Typography
+                    color='gray'
+                    variant='h6'
+                    className='mt-1 p-2 font-normal'
+                  >
+                    No blocked students found
+                  </Typography>
+                </td>
               </tr>
             ) : (
               currentData.map(

@@ -55,7 +55,7 @@ const AdminHomePage: React.FC = () => {
               <Typography variant='h6' color='blue-gray' className='pt-2 '>
                 Monthly revenue
               </Typography>
-              <Typography variant='body' color='gray'>
+              <Typography variant='paragraph' color='gray'>
                 {formatToINR(dashboardData?.monthlyRevenue ?? 0)}
               </Typography>
             </div>
@@ -68,8 +68,8 @@ const AdminHomePage: React.FC = () => {
               <Typography variant='h6' color='blue-gray' className='pt-2 '>
                 Courses
               </Typography>
-              <Typography variant='body' color='gray'>
-                {dashboardData?.numberOfCourses}
+              <Typography variant='paragraph' color='gray'>
+                {dashboardData?.numberOfCourses ?? 0}
               </Typography>
             </div>
           </div>
@@ -81,8 +81,8 @@ const AdminHomePage: React.FC = () => {
               <Typography variant='h6' color='blue-gray' className='pt-2 '>
                 Instructors
               </Typography>
-              <Typography variant='body' color='gray'>
-                {dashboardData?.numberInstructors}
+              <Typography variant='paragraph' color='gray'>
+                {dashboardData?.numberInstructors ?? 0}
               </Typography>
             </div>
           </div>
@@ -94,8 +94,8 @@ const AdminHomePage: React.FC = () => {
               <Typography variant='h6' color='blue-gray' className='pt-2 '>
                 Students
               </Typography>
-              <Typography variant='body' color='gray'>
-                {dashboardData?.numberOfStudents}
+              <Typography variant='paragraph' color='gray'>
+                {dashboardData?.numberOfStudents ?? 0}
               </Typography>
             </div>
           </div>

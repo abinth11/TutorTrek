@@ -10,7 +10,7 @@ const TopNav: React.FC = () => {
     <Card className="mx-3 mb-5 lg:mx-4  justify-center items-center">
       <CardBody className="p-2">
         <div className="w-96 bg-gray-100 rounded-lg">
-          <Tabs >
+          <Tabs value="view">
             <TabsHeader className="z-20">
               <div className="w-full flex justify-center">
                 <NavLink to="/admin/instructors" className="w-full" >
