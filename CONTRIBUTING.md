@@ -1,54 +1,111 @@
+# Contributing to TutorTrek
+
+Thank you for considering contributing to **TutorTrek**! We welcome bug reports, feature proposals, documentation improvements, and pull requests. By participating in this project, you agree to keep discussions constructive, respectful, and focused on improving the learning experience.
+
 ---
 
-# Contributing Guidelines
+## Reporting Issues & Suggesting Features
 
-Thank you for considering contributing to this project! We welcome your ideas, bug reports, and pull requests. By participating in this project
+Before opening a new issue, please search existing issues to avoid duplicates. When creating one, use the repository's issue templates:
 
-## Getting Started
+- **Bug Report:** [`.github/ISSUE_TEMPLATE/bug_report.md`](./.github/ISSUE_TEMPLATE/bug_report.md) — include steps to reproduce, expected vs. actual behavior, and environment details.
+- **Feature Request:** [`.github/ISSUE_TEMPLATE/feature_request.md`](./.github/ISSUE_TEMPLATE/feature_request.md) — describe the problem you are solving and the proposed learner, instructor, or admin workflow.
 
-To get started with the project, follow these steps:
+---
 
-1. Fork the repository and clone it locally.
-2. Install the project dependencies by running `npm install`.
-3. Start the development server using `npm start`.
+## Getting Started Locally
 
-Make sure to check out the project's README for more detailed instructions on setup and development.
+TutorTrek is split into two packages (`client/` and `server/`) rather than a single root `package.json`.
 
-## Contributing Workflow
+1. **Fork and clone** the repository:
 
-To contribute to this project, please follow these steps:
+   ```bash
+   git clone https://github.com/<your-username>/TutorTrek.git
+   cd TutorTrek
+   ```
 
-1. Create a new branch for your contribution:
-   - Use a descriptive name for your branch that reflects the feature or bug you are working on.
-2. Make your changes:
-   - Write clean, readable, and well-documented code.
-   - Follow the code style guidelines mentioned below.
-   - Include relevant tests for your changes.
-   - Update the documentation if necessary.
-3. Commit your changes:
-   - Use clear and concise commit messages.
-   - Include a reference to related issues or pull requests.
-4. Push your branch to your forked repository.
-5. Open a pull request:
-   - Provide a detailed description of your changes and their purpose.
-   - Mention any related issues or pull requests.
+2. **Install dependencies** in both `server/` and `client/`:
 
-## Pull Requests
+   ```bash
+   cd server && npm install
+   cd ../client && npm install
+   ```
 
-When submitting a pull request, please ensure the following:
+3. **Set up environment files** using the templates:
 
-- Your changes are based on the latest commit of the `main` branch.
-- The pull request title and description clearly describe the purpose and scope of your changes.
-- The pull request includes relevant tests for the changes made.
-- You have tested your changes locally to ensure they do not introduce any regressions or errors.
+   ```bash
+   cp server/.env.example server/.env
+   cp client/.env.example client/.env
+   ```
+
+4. **Seed local data** (requires MongoDB and Redis running locally):
+
+   ```bash
+   cd server
+   npm run seed
+   ```
+
+5. **Run both apps**:
+   - Backend: `cd server && npm run dev` (default port `4000`)
+   - Frontend: `cd client && npm start` (default port `3000`; if busy, use `PORT=3001 npm start` and update `ORIGIN_PORT` in `server/.env`)
+
+See [README.md](./README.md) for the full list of environment variables, seeded demo accounts, and Docker instructions.
+
+---
+
+## Development Workflow
+
+1. **Sync with `master`** and create a descriptive feature or fix branch:
+
+   ```bash
+   git checkout master
+   git pull origin master
+   git checkout -b feat/your-feature-name
+   ```
+
+   Suggested branch prefixes: `feat/`, `fix/`, `docs/`, `refactor/`, `chore/`, `security/`.
+
+2. **Keep changes scoped and clean:**
+   - Follow the backend Clean Architecture boundaries under `server/src/` (`adapters/`, `app/`, `frameworks/`).
+   - Keep local seed scripts and JSON fixtures strictly inside `server/seeds/` — never place mock or seed data inside `server/src/` or `client/src/`.
+   - Preserve existing API contracts unless an intentional, documented backend + frontend change is part of the PR.
+   - Use accessible HTML semantics, visible focus states, and responsive layouts across desktop and mobile viewports.
+
+3. **Write clear commit messages** using Conventional Commits where helpful:
+
+   ```text
+   feat(client): add removable filter chips to course catalog
+   fix(server): handle missing Redis connection gracefully
+   docs: update local seeding instructions in README
+   ```
+
+4. **Push your branch** to your fork and open a Pull Request targeting **`master`**.
+
+---
+
+## Pre-PR Verification Checklist
+
+Before submitting a pull request, please verify:
+
+- [ ] Your branch is up to date with `master` and has no merge conflicts.
+- [ ] Frontend TypeScript compiles cleanly:
+  ```bash
+  cd client && npx tsc --noEmit
+  ```
+- [ ] Backend TypeScript compiles cleanly:
+  ```bash
+  cd server && npx tsc --noEmit
+  ```
+- [ ] Changes have been tested locally against the running backend (including loading, empty, error, and populated UI states where applicable).
+- [ ] No `.env` files, credentials, API keys, or unrelated lockfile/scratch changes are included in the diff.
+- [ ] Sensitive values (tokens, passwords, email secrets) are never logged to the console.
+- [ ] Documentation (`README.md`, `.env.example`, or comments) is updated if you added or changed scripts, routes, or environment variables.
+
+---
 
 ## Code Style
 
-We adhere to a specific code style to maintain consistency throughout the project. Please follow these guidelines when writing code:
-
-- Use descriptive and meaningful variable, function, and class names.
-- Follow the [clean code principles](https://github.com/ryanmcdermott/clean-code-javascript).
-- Write self-explanatory and well-documented code.
-- Use appropriate comments to explain complex logic or tricky parts of the code.
-- Format your code using a consistent indentation style.
-
+- Prefer clear, descriptive variable, component, and function names.
+- Keep components and use cases focused; extract reusable helpers when logic is shared.
+- Respect the existing TypeScript, ESLint, and Prettier configurations in `client/` and `server/`.
+- Avoid introducing unnecessary dependencies when existing packages already cover the need.
