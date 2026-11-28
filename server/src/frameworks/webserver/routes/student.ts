@@ -34,12 +34,14 @@ const studentRouter = (redisClient: RedisClient) => {
   router.patch(
     '/change-password',
     jwtAuthMiddleware,
+    roleCheckMiddleware('student'),
     controller.changePassword
   );
 
   router.put(
     '/update-profile',
     jwtAuthMiddleware,
+    roleCheckMiddleware('student'),
     upload.single('image'),
     controller.updateProfile
   );
@@ -47,11 +49,17 @@ const studentRouter = (redisClient: RedisClient) => {
   router.get(
     '/get-student-details',
     jwtAuthMiddleware,
-    cachingMiddleware(redisClient),
+    roleCheckMiddleware('student'),
+    cachingMiddleware(redisClient, 'student'),
     controller.getStudentDetails
   );
 
-  router.get('/get-all-students', jwtAuthMiddleware, controller.getAllStudents);
+  router.get(
+    '/get-all-students',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
+    controller.getAllStudents
+  );
 
   router.patch(
     '/block-student/:studentId',

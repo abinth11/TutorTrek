@@ -29,28 +29,49 @@ const instructorRouter = () => {
     s3Service
   );
   //* Instructor management
-  router.get('/view-instructor-requests', controller.getInstructorRequests);
+  router.get(
+    '/view-instructor-requests',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
+    controller.getInstructorRequests
+  );
 
   router.patch(
     '/accept-instructor-request/:instructorId',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
     controller.verifyInstructor
   );
 
-  router.put('/reject-instructor-request', controller.rejectRequest);
+  router.put(
+    '/reject-instructor-request',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
+    controller.rejectRequest
+  );
 
   router.get('/get-all-instructors', controller.getAllInstructor);
 
   router.patch(
     '/get-all-instructors/block-instructors',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
     controller.blockInstructor
   );
 
   router.patch(
     '/get-all-instructors/unblock-instructors/:instructorId',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
     controller.unblockInstructor
   );
 
-  router.get('/get-blocked-instructors', controller.getBlockedInstructor);
+  router.get(
+    '/get-blocked-instructors',
+    jwtAuthMiddleware,
+    roleCheckMiddleware('admin'),
+    controller.getBlockedInstructor
+  );
 
   router.get('/view-instructor/:instructorId', controller.getInstructorById);
 
@@ -64,8 +85,8 @@ const instructorRouter = () => {
   router.put(
     '/update-profile',
     jwtAuthMiddleware,
-    upload.single('image'),
     roleCheckMiddleware('instructor'),
+    upload.single('image'),
     controller.updateProfile
   );
 
@@ -79,6 +100,7 @@ const instructorRouter = () => {
   router.get(
     '/get-students-by-instructor',
     jwtAuthMiddleware,
+    roleCheckMiddleware('instructor'),
     controller.getStudentsForInstructors
   );
 

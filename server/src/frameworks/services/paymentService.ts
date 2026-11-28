@@ -18,10 +18,15 @@ export const paymentService = () => {
     return paymentIntent;
   };
 
+  const retrievePaymentIntent = async (paymentIntentId: string) => {
+    return await stripe.paymentIntents.retrieve(paymentIntentId);
+  };
+
   const getConfig = () => configKeys.STRIPE_PUBLISHABLE_KEY;
 
   return {
     createPaymentIntent,
+    retrievePaymentIntent,
     getConfig
   };
 };

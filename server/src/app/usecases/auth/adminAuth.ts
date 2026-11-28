@@ -12,7 +12,7 @@ export const adminLogin = async (
   authService: ReturnType<AuthServiceInterface>
 ) => {
   const admin: AdminSavedDbInterface | null =
-    await adminRepository.getAdminByEmail(email);
+    await adminRepository.getAdminByEmail(email?.toLowerCase());
   if (!admin) {
     throw new AppError('Admin not found..!', HttpStatusCodes.UNAUTHORIZED);
   }

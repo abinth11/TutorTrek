@@ -70,11 +70,17 @@ export const instructorLogin = async (
   authService: ReturnType<AuthServiceInterface>
 ) => {
   const instructor: SavedInstructorInterface | null =
-    await instructorRepository.getInstructorByEmail(email);
+    await instructorRepository.getInstructorByEmail(email?.toLowerCase());
   if (!instructor) {
     throw new AppError(
       "Instructor doesn't exist, please register",
       HttpStatusCodes.UNAUTHORIZED
+    );
+  }
+  if (instructor.isBlocked) {
+    throw new AppError(
+      'Your account has been blocked. Please contact support.',
+      HttpStatusCodes.FORBIDDEN
     );
   }
   if (!instructor.isVerified) {

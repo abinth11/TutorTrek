@@ -15,11 +15,27 @@ import HttpStatusCodes from '../../constants/HttpStatusCodes';
 ) => { 
   io.use((socket, next) => {
     if (socket.handshake.query && socket.handshake.query.token) {
-      const res: any = authService.verifyToken(socket.handshake.query.token as string);
-      socket.data.userId = res.payload;
-      next(); 
+      try {
+        const res: any = authService.verifyToken(
+          socket.handshake.query.token as string
+        );
+        socket.data.userId = res.payload;
+        next();
+      } catch {
+        next(
+          new AppError(
+            'Invalid or expired authentication token',
+            HttpStatusCodes.UNAUTHORIZED
+          )
+        );
+      }
     } else {
-      next(new AppError('Authentication token not provided',HttpStatusCodes.UNAUTHORIZED));
+      next(
+        new AppError(
+          'Authentication token not provided',
+          HttpStatusCodes.UNAUTHORIZED
+        )
+      );
     }
   }).on('connection', (socket: Socket<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>) => {
     console.log(`User connected: ${socket.id}`.bg_magenta);

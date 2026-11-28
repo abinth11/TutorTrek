@@ -2,25 +2,40 @@ import { NextFunction, Response } from 'express';
 import { CustomRequest } from '@src/types/customRequest';
 import { RedisClient } from '../../../app';
 
-export function cachingMiddleware(redisClient: RedisClient, key?: string) {
+export function cachingMiddleware(redisClient: RedisClient, namespace?: string) {
   return async function (
     req: CustomRequest,
     res: Response,
     next: NextFunction
   ) {
-    const { search, filter } = req.query as { search: string; filter: string };
-    const searchKey = search ?? filter ?? key ?? req.user?.Id;
+    try {
+      let cacheKey: string | undefined;
 
-    if (!searchKey) {
-      // If both search, filter, and key are not present in query and params
-      return next();
-    }
+      if (namespace === 'student') {
+        cacheKey = req.user?.Id ? `student:${req.user.Id}` : undefined;
+      } else if (namespace === 'course-search') {
+        const search =
+          typeof req.query.search === 'string' ? req.query.search.trim() : '';
+        const filter =
+          typeof req.query.filter === 'string' ? req.query.filter.trim() : '';
+        if (search || filter) {
+          cacheKey = `course-search:${search}:${filter}`;
+        }
+      } else if (namespace) {
+        cacheKey = namespace;
+      }
 
-    const data = await redisClient.get(searchKey);
-    if (!data) {
-      return next();
-    } else {
+      if (!cacheKey) {
+        return next();
+      }
+
+      const data = await redisClient.get(cacheKey);
+      if (!data) {
+        return next();
+      }
       res.json({ data: JSON.parse(data) });
+    } catch {
+      return next();
     }
   };
 }

@@ -163,7 +163,30 @@ const instructorController = (
   const updateProfile = asyncHandler(
     async (req: CustomRequest, res: Response) => {
       const instructorId = req.user?.Id;
-      const instructorInfo = req.body;
+      const {
+        firstName,
+        lastName,
+        email,
+        mobile,
+        qualification,
+        subjects,
+        experience,
+        skills,
+        about
+      } = req.body;
+      const instructorInfo = Object.fromEntries(
+        Object.entries({
+          firstName,
+          lastName,
+          email,
+          mobile,
+          qualification,
+          subjects,
+          experience,
+          skills,
+          about
+        }).filter(([, value]) => value !== undefined)
+      ) as any;
       const profilePic: Express.Multer.File = req.file as Express.Multer.File;
       await updateProfileU(
         instructorId,

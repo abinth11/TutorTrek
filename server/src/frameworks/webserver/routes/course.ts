@@ -14,6 +14,8 @@ import { discussionDbRepository } from '../../../app/repositories/discussionDbRe
 import { discussionRepositoryMongoDb } from '../../../frameworks/database/mongodb/repositories/discussionsRepoMongodb';
 import { paymentRepositoryMongodb } from '../../../frameworks/database/mongodb/repositories/paymentRepoMongodb';
 import { paymentInterface } from '../../../app/repositories/paymentDbRepository';
+import { paymentServiceInterface } from '../../../app/services/paymentServiceInterface';
+import { paymentService } from '../../../frameworks/services/paymentService';
 import jwtAuthMiddleware from '../middlewares/userAuth';
 import { redisCacheRepository } from '../../../frameworks/database/redis/redisCacheRepository';
 import { cacheRepositoryInterface } from '../../../app/repositories/cachedRepoInterface';
@@ -35,6 +37,8 @@ const courseRouter = (redisClient: RedisClient) => {
     discussionRepositoryMongoDb,
     paymentInterface,
     paymentRepositoryMongodb,
+    paymentServiceInterface,
+    paymentService,
     cacheRepositoryInterface,
     redisCacheRepository,
     redisClient
@@ -133,6 +137,7 @@ const courseRouter = (redisClient: RedisClient) => {
   router.post(
     '/enroll-student/:courseId',
     jwtAuthMiddleware,
+    roleCheckMiddleware('student'),
     controller.enrollStudent
   );
 
@@ -153,7 +158,7 @@ const courseRouter = (redisClient: RedisClient) => {
 
   router.get(
     '/search-course',
-    cachingMiddleware(redisClient),
+    cachingMiddleware(redisClient, 'course-search'),
     controller.searchCourse
   );
 

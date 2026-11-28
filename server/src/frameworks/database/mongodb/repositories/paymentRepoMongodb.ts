@@ -8,6 +8,10 @@ export const paymentRepositoryMongodb = () => {
     return response;
   };
 
+  const getPaymentByPaymentId = async (paymentId: string) => {
+    return await Payment.findOne({ paymentId });
+  };
+
   const getMonthlyRevenue = async () => {
     const currentMonth = new Date().getMonth() + 1;
     const pipeline = [
@@ -28,7 +32,7 @@ export const paymentRepositoryMongodb = () => {
     const revenue: Array<{ _id: null; totalAmount: number }> =
       await Payment.aggregate(pipeline);
 
-    return revenue[0].totalAmount;
+    return revenue[0]?.totalAmount ?? 0;
   };
 
   const getRevenueForEachMonth = async () => {
@@ -83,6 +87,7 @@ export const paymentRepositoryMongodb = () => {
 
   return {
     savePaymentInfo,
+    getPaymentByPaymentId,
     getMonthlyRevenue,
     getRevenueForEachMonth,
     getCoursesEnrolledPerMonth
