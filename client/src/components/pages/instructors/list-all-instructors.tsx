@@ -92,7 +92,7 @@ const ListAllInstructors: React.FC = () => {
   };
 
   return (
-    <div className='bg-[#FBFBFD] min-h-screen'>
+    <div className='bg-[#FBFBFD]'>
       <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-8 sm:pt-14 border-b border-black/[0.07]'>
         <div className='flex flex-col gap-5 md:flex-row md:items-end md:justify-between'>
           <div>
@@ -260,24 +260,54 @@ const ListAllInstructors: React.FC = () => {
           </div>
         )}
 
-        {/* Always-visible Instructor Recruitment Callout */}
-        <div className='mt-12 pt-8 border-t border-black/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
-          <div className='max-w-xl'>
-            <h2 className='text-[20px] font-semibold tracking-[-0.02em] text-[#1D1D1F]'>
-              Teach on TutorTrek
-            </h2>
-            <p className='mt-1 text-[14px] leading-relaxed text-[#515154]'>
-              Publish chaptered video courses, lesson quizzes, and study guides
-              for learners. Instructor applications are reviewed before
-              publishing.
-            </p>
+        {/* Always-visible Instructor Recruitment Callout with verified 3-step flow */}
+        <div className='mt-12 pt-8 border-t border-black/[0.07]'>
+          <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+            <div className='max-w-xl'>
+              <h2 className='text-[20px] font-semibold tracking-[-0.02em] text-[#1D1D1F]'>
+                Teach on TutorTrek?
+              </h2>
+              <p className='mt-1 text-[14px] leading-relaxed text-[#515154]'>
+                Share practical expertise through structured video courses,
+                lesson quizzes, and study guides.
+              </p>
+            </div>
+            <Link
+              to='/instructors/register'
+              className='apple-btn-primary px-6 text-[14px] shrink-0 self-start sm:self-auto'
+            >
+              Apply as an instructor
+            </Link>
           </div>
-          <Link
-            to='/instructors/register'
-            className='apple-btn-secondary px-6 text-[14px] shrink-0 self-start sm:self-auto'
-          >
-            Apply as an instructor
-          </Link>
+
+          <ol className='mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 text-[13.5px] text-[#515154]'>
+            <li className='border-t border-black/[0.06] pt-3.5'>
+              <span className='font-semibold text-[#1D1D1F]'>
+                1. Submit application
+              </span>
+              <p className='mt-1'>
+                Share your background, subjects, profile photo, and credentials.
+              </p>
+            </li>
+            <li className='border-t border-black/[0.06] pt-3.5'>
+              <span className='font-semibold text-[#1D1D1F]'>
+                2. Account review
+              </span>
+              <p className='mt-1'>
+                An administrator reviews your application before approving
+                instructor access.
+              </p>
+            </li>
+            <li className='border-t border-black/[0.06] pt-3.5'>
+              <span className='font-semibold text-[#1D1D1F]'>
+                3. Publish courses
+              </span>
+              <p className='mt-1'>
+                Once approved, add courses, video lessons, PDF guidelines, and
+                quizzes from the instructor studio.
+              </p>
+            </li>
+          </ol>
         </div>
       </section>
     </div>

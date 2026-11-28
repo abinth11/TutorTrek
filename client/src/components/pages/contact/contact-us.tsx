@@ -67,7 +67,7 @@ const ContactUs: React.FC = () => {
   };
 
   return (
-    <div className='bg-[#FBFBFD] min-h-screen'>
+    <div className='bg-[#FBFBFD]'>
       <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-10 sm:pt-14 border-b border-black/[0.07]'>
         <h1 className='text-[32px] font-semibold tracking-[-0.03em] text-[#1D1D1F] sm:text-[44px] leading-tight'>
           Contact Us

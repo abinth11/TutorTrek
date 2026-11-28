@@ -1,10 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getTrendingCourses } from "../../../api/endpoints/course/course";
 import { ApiResponseTrending } from "../../../api/types/apiResponses/api-response-home-page-listing";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2";
+
+const DISCUSSION_STEPS = [
+  { num: "1", text: "Open a course from the catalog" },
+  { num: "2", text: "Select any lesson to open the player" },
+  { num: "3", text: "Switch to the Discussion tab beneath the video" },
+];
 
 const PLANNED_ITEMS = [
   {
@@ -26,25 +32,30 @@ const PLANNED_ITEMS = [
 
 const CommunityHome: React.FC = () => {
   const [courses, setCourses] = useState<ApiResponseTrending[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    getTrendingCourses()
-      .then((res) => {
-        if (!cancelled && Array.isArray(res?.data)) {
-          setCourses(res.data.slice(0, 3));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCourses([]);
-      });
-    return () => {
-      cancelled = true;
-    };
+  const loadCourses = useCallback(async () => {
+    setIsLoading(true);
+    setHasError(false);
+    try {
+      const res = await getTrendingCourses();
+      const list = Array.isArray(res?.data) ? res.data.slice(0, 3) : [];
+      setCourses(list);
+    } catch {
+      setCourses([]);
+      setHasError(true);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
+
   return (
-    <div className='bg-[#FBFBFD] min-h-screen'>
+    <div className='bg-[#FBFBFD]'>
       {/* Editorial Intro */}
       <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-10 sm:pt-16 sm:pb-12 border-b border-black/[0.07]'>
         <div className='max-w-2xl'>
@@ -75,12 +86,22 @@ const CommunityHome: React.FC = () => {
             >
               Lesson-level peer discussions
             </h2>
-            <p className='mt-2.5 text-[15px] leading-relaxed text-[#515154]'>
-              Open any course lesson and switch to the{" "}
-              <strong className='font-medium text-[#1D1D1F]'>Discussion</strong>{" "}
-              tab beneath the video player to post questions, read replies, and
-              share notes with learners studying the exact same topic.
-            </p>
+
+            {/* Simple 3-step visual flow */}
+            <ol className='mt-4 space-y-2.5'>
+              {DISCUSSION_STEPS.map((step) => (
+                <li
+                  key={step.num}
+                  className='flex items-center gap-3 text-[14px] text-[#515154]'
+                >
+                  <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071E3]/10 text-[12px] font-semibold text-[#0071E3] tabular-nums'>
+                    {step.num}
+                  </span>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+
             <div className='mt-6'>
               <Link
                 to='/courses'
@@ -91,11 +112,48 @@ const CommunityHome: React.FC = () => {
             </div>
           </div>
 
-          {courses.length > 0 && (
-            <div className='lg:col-span-7'>
-              <p className='text-[12px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] mb-3'>
-                Courses with lesson discussions
-              </p>
+          <div className='lg:col-span-7'>
+            <p className='text-[12px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] mb-3'>
+              Courses with lesson discussions
+            </p>
+
+            {isLoading ? (
+              <div className='divide-y divide-black/[0.07] border-y border-black/[0.07]'>
+                {Array.from({ length: 3 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className='py-4 space-y-2 animate-pulse motion-reduce:animate-none'
+                  >
+                    <div className='h-4 w-2/3 rounded bg-black/[0.07]' />
+                    <div className='h-3 w-1/3 rounded bg-black/[0.05]' />
+                  </div>
+                ))}
+              </div>
+            ) : hasError ? (
+              <div
+                role='alert'
+                className='rounded-xl bg-white border border-black/[0.08] px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'
+              >
+                <p className='text-[14px] text-[#515154]'>
+                  Course list is temporarily unavailable.
+                </p>
+                <div className='flex items-center gap-4 shrink-0'>
+                  <button
+                    type='button'
+                    onClick={loadCourses}
+                    className={`text-[13px] font-semibold text-[#0071E3] hover:underline rounded py-1 ${focusRing}`}
+                  >
+                    Retry
+                  </button>
+                  <Link
+                    to='/courses'
+                    className={`text-[13px] font-medium text-[#1D1D1F] hover:text-[#0071E3] rounded py-1 ${focusRing}`}
+                  >
+                    Open catalog &rsaquo;
+                  </Link>
+                </div>
+              </div>
+            ) : courses.length > 0 ? (
               <ul className='divide-y divide-black/[0.07] border-y border-black/[0.07]'>
                 {courses.map((course) => {
                   const instructor = `${course.instructorFirstName ?? ""} ${
@@ -125,8 +183,13 @@ const CommunityHome: React.FC = () => {
                   );
                 })}
               </ul>
-            </div>
-          )}
+            ) : (
+              <p className='border-y border-black/[0.07] py-4 text-[14px] text-[#515154]'>
+                No courses are published yet. Discussions become available inside
+                each course once published.
+              </p>
+            )}
+          </div>
         </div>
       </section>
 

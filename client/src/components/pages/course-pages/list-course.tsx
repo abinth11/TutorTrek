@@ -9,6 +9,7 @@ import { ApiResponseCategory } from "../../../api/types/apiResponses/api-respons
 import { CourseInterface } from "../../../types/course";
 import { Link, useSearchParams } from "react-router-dom";
 import { RiSearchLine } from "react-icons/ri";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { debounce } from "lodash";
 
 const focusRing =
@@ -37,6 +38,7 @@ const ListCourse: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [courses, setCourses] = useState<CourseInterface[]>([]);
   const [categories, setCategories] = useState<ApiResponseCategory[]>([]);
+  const [categoriesError, setCategoriesError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -56,7 +58,6 @@ const ListCourse: React.FC = () => {
     (searchParams.get("sort") as SortOption) || "default"
   );
 
-  // Sync filter changes to URL search params cleanly
   useEffect(() => {
     const next = new URLSearchParams();
     if (searchQuery.trim()) next.set("q", searchQuery.trim());
@@ -65,13 +66,28 @@ const ListCourse: React.FC = () => {
     if (selectedPrice !== "All") next.set("price", selectedPrice);
     if (sortBy !== "default") next.set("sort", sortBy);
     setSearchParams(next, { replace: true });
-  }, [searchQuery, selectedCategory, selectedLevel, selectedPrice, sortBy, setSearchParams]);
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedLevel,
+    selectedPrice,
+    sortBy,
+    setSearchParams,
+  ]);
 
-  useEffect(() => {
+  const fetchCategories = useCallback(() => {
+    setCategoriesError(false);
     getAllCategories()
       .then((res) => setCategories(Array.isArray(res?.data) ? res.data : []))
-      .catch(() => setCategories([]));
+      .catch(() => {
+        setCategories([]);
+        setCategoriesError(true);
+      });
   }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   const fetchCoursesNow = useCallback(async (q: string, cat: string) => {
     setIsLoading(true);
@@ -128,13 +144,38 @@ const ListCourse: React.FC = () => {
     return list;
   }, [courses, selectedLevel, selectedPrice, sortBy]);
 
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() ||
-      selectedCategory ||
-      selectedLevel !== "All" ||
-      selectedPrice !== "All" ||
-      sortBy !== "default"
-  );
+  const activeFilterChips: { key: string; label: string; onRemove: () => void }[] =
+    [];
+  if (searchQuery.trim()) {
+    activeFilterChips.push({
+      key: "q",
+      label: `Search: "${searchQuery.trim()}"`,
+      onRemove: () => setSearchQuery(""),
+    });
+  }
+  if (selectedCategory) {
+    activeFilterChips.push({
+      key: "category",
+      label: `Topic: ${selectedCategory}`,
+      onRemove: () => setSelectedCategory(""),
+    });
+  }
+  if (selectedLevel !== "All") {
+    activeFilterChips.push({
+      key: "level",
+      label: `Level: ${selectedLevel}`,
+      onRemove: () => setSelectedLevel("All"),
+    });
+  }
+  if (selectedPrice !== "All") {
+    activeFilterChips.push({
+      key: "price",
+      label: `Price: ${selectedPrice}`,
+      onRemove: () => setSelectedPrice("All"),
+    });
+  }
+
+  const hasActiveFilters = activeFilterChips.length > 0 || sortBy !== "default";
 
   const clearAllFilters = () => {
     setSearchQuery("");
@@ -145,15 +186,15 @@ const ListCourse: React.FC = () => {
   };
 
   return (
-    <div className='bg-[#FBFBFD] min-h-screen'>
+    <div className='bg-[#FBFBFD]'>
       {/* Header & Discovery Controls */}
-      <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-8 sm:pt-14 border-b border-black/[0.07]'>
+      <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-7 sm:pt-14 border-b border-black/[0.07]'>
         <div className='flex flex-col gap-5 md:flex-row md:items-end md:justify-between'>
           <div>
             <h1 className='text-[30px] font-semibold tracking-[-0.03em] text-[#1D1D1F] sm:text-[40px] leading-tight'>
               Courses
             </h1>
-            <p className='mt-1.5 text-[15px] text-[#515154]'>
+            <p className='mt-1.5 text-[15px] text-[#515154]' aria-live='polite'>
               {isLoading
                 ? "Loading course catalog..."
                 : hasError
@@ -184,8 +225,8 @@ const ListCourse: React.FC = () => {
           </div>
         </div>
 
-        {/* Category Filter Chips */}
-        {categories.length > 0 && (
+        {/* Category Filter Chips (with compact error retry if categories fail) */}
+        {categories.length > 0 ? (
           <div
             role='group'
             aria-label='Filter by topic'
@@ -222,12 +263,23 @@ const ListCourse: React.FC = () => {
               );
             })}
           </div>
-        )}
+        ) : categoriesError ? (
+          <div className='mt-5 flex flex-wrap items-center gap-3 text-[13px] text-[#515154]'>
+            <span>Topic filters could not be loaded.</span>
+            <button
+              type='button'
+              onClick={fetchCategories}
+              className={`font-medium text-[#0071E3] hover:underline rounded ${focusRing}`}
+            >
+              Retry topics
+            </button>
+          </div>
+        ) : null}
 
-        {/* Secondary Filters: Level, Price, Sort & Clear */}
+        {/* Secondary Filters: Level, Price, Sort */}
         <div className='mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-black/[0.06]'>
           <div className='flex flex-wrap items-center gap-2.5'>
-            <label className='inline-flex items-center gap-2 text-[13px] text-[#515154]'>
+            <label className='inline-flex items-center'>
               <span className='sr-only'>Filter by level</span>
               <select
                 value={selectedLevel}
@@ -242,7 +294,7 @@ const ListCourse: React.FC = () => {
               </select>
             </label>
 
-            <label className='inline-flex items-center gap-2 text-[13px] text-[#515154]'>
+            <label className='inline-flex items-center'>
               <span className='sr-only'>Filter by price</span>
               <select
                 value={selectedPrice}
@@ -257,7 +309,7 @@ const ListCourse: React.FC = () => {
               </select>
             </label>
 
-            <label className='inline-flex items-center gap-2 text-[13px] text-[#515154]'>
+            <label className='inline-flex items-center'>
               <span className='sr-only'>Sort courses</span>
               <select
                 value={sortBy}
@@ -278,10 +330,28 @@ const ListCourse: React.FC = () => {
               onClick={clearAllFilters}
               className={`text-[13px] font-medium text-[#0071E3] hover:underline rounded py-1 ${focusRing}`}
             >
-              Clear filters
+              Clear all filters
             </button>
           )}
         </div>
+
+        {/* Removable Active Filter Chips */}
+        {activeFilterChips.length > 0 && (
+          <div className='mt-3 flex flex-wrap items-center gap-2'>
+            {activeFilterChips.map((chip) => (
+              <button
+                key={chip.key}
+                type='button'
+                onClick={chip.onRemove}
+                aria-label={`Remove ${chip.label} filter`}
+                className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-full bg-[#0071E3]/[0.09] px-3 py-1 text-[12px] font-medium text-[#0071E3] hover:bg-[#0071E3]/[0.16] transition-colors ${focusRing}`}
+              >
+                <span>{chip.label}</span>
+                <XMarkIcon className='h-3.5 w-3.5' aria-hidden='true' />
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Course Grid / Distinct Error & Empty States */}
@@ -295,21 +365,20 @@ const ListCourse: React.FC = () => {
         ) : hasError ? (
           <div
             role='alert'
-            className='rounded-2xl bg-white border border-black/[0.08] px-6 py-8 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'
+            className='rounded-xl bg-white border border-black/[0.08] px-5 py-5 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'
           >
-            <div className='max-w-lg'>
-              <h2 className='text-[16px] font-semibold text-[#1D1D1F]'>
+            <div>
+              <h2 className='text-[15px] font-semibold text-[#1D1D1F]'>
                 Unable to load courses
               </h2>
-              <p className='mt-1 text-[14px] text-[#515154]'>
-                There was a problem connecting to the course catalog. Please try
-                again.
+              <p className='mt-0.5 text-[14px] text-[#515154]'>
+                There was a problem connecting to the catalog. Please try again.
               </p>
             </div>
             <button
               type='button'
               onClick={() => fetchCoursesNow(searchQuery, selectedCategory)}
-              className='apple-btn-primary px-6 text-[14px] shrink-0 self-start sm:self-auto'
+              className='apple-btn-primary px-5 text-[14px] shrink-0 self-start sm:self-auto'
             >
               Try again
             </button>
@@ -327,14 +396,14 @@ const ListCourse: React.FC = () => {
             ))}
           </div>
         ) : hasActiveFilters ? (
-          <div className='rounded-2xl bg-white border border-black/[0.08] px-6 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+          <div className='rounded-xl bg-white border border-black/[0.08] px-5 py-6 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
             <div>
-              <h2 className='text-[16px] font-semibold text-[#1D1D1F]'>
+              <h2 className='text-[15px] font-semibold text-[#1D1D1F]'>
                 No courses match your current filters
               </h2>
-              <p className='mt-1 text-[14px] text-[#515154]'>
-                Try a broader keyword or clear your topic, level, or price
-                filters.
+              <p className='mt-0.5 text-[14px] text-[#515154]'>
+                Try removing one of your active filters or searching a broader
+                term.
               </p>
             </div>
             <button
@@ -346,14 +415,13 @@ const ListCourse: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className='rounded-2xl bg-white border border-black/[0.08] px-6 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+          <div className='rounded-xl bg-white border border-black/[0.08] px-5 py-6 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
             <div>
-              <h2 className='text-[16px] font-semibold text-[#1D1D1F]'>
+              <h2 className='text-[15px] font-semibold text-[#1D1D1F]'>
                 No courses published yet
               </h2>
-              <p className='mt-1 text-[14px] text-[#515154]'>
-                Check back soon as instructors publish new courses to the
-                catalog.
+              <p className='mt-0.5 text-[14px] text-[#515154]'>
+                Courses will appear here once published by approved instructors.
               </p>
             </div>
             <Link

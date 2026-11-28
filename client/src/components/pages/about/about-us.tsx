@@ -7,18 +7,21 @@ import { USER_AVATAR } from "../../../constants/common";
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2";
 
-const PLATFORM_FACTS = [
+const PUBLISHING_PROCESS = [
   {
-    title: "Structured course workspace",
-    body: "Each course pairs a clear syllabus and downloadable PDF guidelines with chaptered video lessons, written notes, topic checklists, quizzes, and lesson-level Q&A.",
+    step: "01",
+    title: "Instructor application & review",
+    body: "Prospective instructors submit their background, teaching subjects, photo, and credentials. Administrators review each application before enabling publishing access.",
   },
   {
-    title: "Reviewed instructor accounts",
-    body: "Instructors submit their background, subjects, and credentials for admin review before publishing courses to the public catalog.",
+    step: "02",
+    title: "Course & lesson authoring",
+    body: "Approved instructors structure courses with syllabi, prerequisites, downloadable PDF guidelines, chaptered video lessons, written notes, and multiple-choice quizzes.",
   },
   {
-    title: "Free and paid catalog access",
-    body: "Learners can explore free courses directly or enroll in paid courses through Stripe Checkout, with enrolled courses tracked in one student dashboard.",
+    step: "03",
+    title: "Enrollment & self-paced study",
+    body: "Learners browse free and paid courses, enroll directly or via Stripe Checkout, track enrolled courses in their dashboard, and ask questions inside lesson discussions.",
   },
 ];
 
@@ -47,56 +50,64 @@ const AboutUs: React.FC = () => {
   }, []);
 
   return (
-    <div className='bg-[#FBFBFD] min-h-screen'>
-      {/* Typographic Product-Led Intro (no generic stock photography) */}
-      <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-12 sm:pt-16 sm:pb-14 border-b border-black/[0.07]'>
+    <div className='bg-[#FBFBFD]'>
+      {/* Concise Product-Led Intro */}
+      <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-10 sm:pt-16 sm:pb-12 border-b border-black/[0.07]'>
         <div className='max-w-3xl'>
           <h1 className='text-[32px] font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[48px] leading-[1.08]'>
             About TutorTrek
           </h1>
-          <p className='mt-5 text-[17px] sm:text-[19px] leading-[1.55] text-[#515154]'>
-            TutorTrek is a self-paced online learning platform focused on
-            structured, distraction-free technical and design courses—keeping
-            each course’s lessons, notes, quizzes, and peer discussions together
-            in one workspace.
+          <p className='mt-4 text-[16px] sm:text-[18px] leading-[1.55] text-[#515154]'>
+            TutorTrek connects learners with approved instructors through
+            self-paced courses designed for structured study rather than
+            scattered tutorials.
           </p>
         </div>
       </section>
 
-      {/* How the Platform Works */}
+      {/* Verified Instructor Review & Course Publishing Flow (distinct from Home) */}
       <section
-        aria-labelledby='how-structured-heading'
-        className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 border-b border-black/[0.07]'
+        aria-labelledby='publishing-process-heading'
+        className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14 border-b border-black/[0.07]'
       >
-        <h2
-          id='how-structured-heading'
-          className='text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F]'
-        >
-          How TutorTrek is structured
-        </h2>
+        <div className='max-w-2xl'>
+          <h2
+            id='publishing-process-heading'
+            className='text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F]'
+          >
+            How courses reach learners
+          </h2>
+          <p className='mt-1.5 text-[14.5px] leading-relaxed text-[#515154]'>
+            Every course in the catalog follows a straightforward review and
+            publishing process.
+          </p>
+        </div>
 
-        <div className='mt-8 grid grid-cols-1 gap-8 md:grid-cols-3'>
-          {PLATFORM_FACTS.map((item) => (
-            <div
-              key={item.title}
+        <ol className='mt-8 grid grid-cols-1 gap-8 md:grid-cols-3'>
+          {PUBLISHING_PROCESS.map((item) => (
+            <li
+              key={item.step}
               className='border-t border-black/[0.08] pt-5'
             >
-              <h3 className='text-[16px] font-semibold text-[#1D1D1F]'>
+              <span className='text-[12px] font-semibold text-[#0071E3] tabular-nums'>
+                {item.step}
+              </span>
+              <h3 className='mt-1.5 text-[16px] font-semibold text-[#1D1D1F]'>
                 {item.title}
               </h3>
-              <p className='mt-2 text-[14.5px] leading-relaxed text-[#515154]'>
+              <p className='mt-2 text-[14px] leading-relaxed text-[#515154]'>
                 {item.body}
               </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* Real Instructors Proof (only rendered when real approved profiles load) */}
       {instructors.length > 0 && (
         <section
           aria-labelledby='about-instructors-heading'
-          className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 border-b border-black/[0.07]'
+          className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14 border-b border-black/[0.07]'
         >
           <div className='flex flex-wrap items-baseline justify-between gap-3 mb-8'>
             <div>
@@ -107,7 +118,7 @@ const AboutUs: React.FC = () => {
                 Instructors teaching on TutorTrek
               </h2>
               <p className='mt-1 text-[14px] text-[#515154]'>
-                Verified instructors currently publishing courses in the
+                Approved instructors currently publishing courses in the
                 catalog.
               </p>
             </div>
@@ -162,14 +173,14 @@ const AboutUs: React.FC = () => {
       )}
 
       {/* Calm Closing Action */}
-      <section className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14'>
+      <section className='mx-auto max-w-6xl px-4 sm:px-6 py-12'>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5'>
           <div>
             <h2 className='text-[22px] font-semibold tracking-[-0.02em] text-[#1D1D1F]'>
-              Explore the catalog or teach on TutorTrek.
+              Explore the catalog or apply to teach.
             </h2>
             <p className='mt-1 text-[15px] text-[#515154]'>
-              Browse available courses or apply to publish your own curriculum.
+              Browse available courses or submit an instructor application.
             </p>
           </div>
           <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0'>
