@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import ErrorElement from "./components/common/error-element";
+import SplashScreen from "./components/common/splash-screen";
 import { Student, Admin } from "./App";
 import { Instructor } from "./App";
 import InstructorDashboard from "./components/pages/instructors/instructor-dash-board";
@@ -137,7 +138,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyStudentHomePage />
           </Suspense>  
         ),
@@ -145,7 +146,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/courses",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyListCourse />
           </Suspense>
         ),
@@ -153,7 +154,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/courses/:courseId",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyViewCourse />
           </Suspense> 
         ),
@@ -161,7 +162,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/courses/:courseId/watch-lessons/:lessonId",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyWatchLesson />
           </Suspense>
         ),
@@ -169,7 +170,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/tutors", 
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyInstructorsListing />
           </Suspense>
         ),
@@ -177,7 +178,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/tutors/:tutorId",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyViewInstructor />
           </Suspense>
         ),
@@ -185,7 +186,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/community",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyCommunity />
           </Suspense>
         ),
@@ -193,7 +194,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/about",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyAboutUs />
           </Suspense>
         ),
@@ -201,7 +202,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "/contact",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyContactPage />
           </Suspense>
         ),
@@ -211,7 +212,7 @@ const AppRouter = createBrowserRouter([
   {
     path: "/dashboard",
     element: (
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<SplashScreen fullScreen={false} />}>
         <LazyStudentDash />
       </Suspense>
     ),
@@ -223,7 +224,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "my-courses",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyStudentCourses />
           </Suspense>
         ),
@@ -231,7 +232,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "my-profile",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyStudentProfile />
           </Suspense>
         ),
@@ -245,7 +246,7 @@ const AppRouter = createBrowserRouter([
   {
     path: "/login",
     element: (
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<SplashScreen fullScreen={false} />}>
         <LazyStudentLogin />
       </Suspense>
     ),
@@ -253,7 +254,7 @@ const AppRouter = createBrowserRouter([
   {
     path: "/register",
     element: (
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<SplashScreen fullScreen={false} />}>
         <LazyStudentRegister />
       </Suspense>
     ),
@@ -261,7 +262,7 @@ const AppRouter = createBrowserRouter([
   {
     path: "/instructors/login",
     element: (
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<SplashScreen fullScreen={false} />}>
         <LazyInstructorLogin />
       </Suspense>
     ),
@@ -269,7 +270,7 @@ const AppRouter = createBrowserRouter([
   {
     path: "/instructors/register",
     element: (
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<SplashScreen fullScreen={false} />}>
         <LazyInstructorRegister />
       </Suspense>
     ),
@@ -282,7 +283,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "",
         element: (
-          <Suspense fallback={<div>loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyAdminHome />
           </Suspense>
         ),
@@ -290,7 +291,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "instructors",
         element: (
-          <Suspense fallback={<div>loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyInstructorIndex />
           </Suspense>
         ),
@@ -298,7 +299,7 @@ const AppRouter = createBrowserRouter([
           {
             path: "requests",
             element: (
-              <Suspense fallback={<div>loading...</div>}>
+              <Suspense fallback={<SplashScreen fullScreen={false} />}>
                 <LazyInstructorRequests />
               </Suspense>
             ),
@@ -306,7 +307,7 @@ const AppRouter = createBrowserRouter([
           {
             path: "requests/:id",
             element: (
-              <Suspense fallback={<div>loading...</div>}>
+              <Suspense fallback={<SplashScreen fullScreen={false} />}>
                 <LazyViewMoreInstructorRequest />
               </Suspense>
             ),
@@ -314,7 +315,7 @@ const AppRouter = createBrowserRouter([
           {
             path: "blocked",
             element: (
-              <Suspense fallback={<div>loading...</div>}>
+              <Suspense fallback={<SplashScreen fullScreen={false} />}>
                 <LazyViewBlockedInstructors />
               </Suspense>
             ),
@@ -324,7 +325,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "students",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyStudents />
           </Suspense>
         ),
@@ -332,7 +333,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "categories",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyCategories />
           </Suspense>
         ),
@@ -365,7 +366,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "add-course",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyAddCourse />
           </Suspense>
         ),
@@ -373,7 +374,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "view-course",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyListCourseInstructors />
           </Suspense>
         ),
@@ -381,7 +382,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "edit-course/:courseId",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyEditCourse />
           </Suspense>
         ),
@@ -389,7 +390,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "view-lessons/:courseId",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyViewLesson />
           </Suspense>
         ),
@@ -397,7 +398,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "view-lessons/:courseId/edit-lesson/:lessonId",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyEditLesson />
           </Suspense>
         ),
@@ -405,7 +406,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "view-students",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyMyStudents />
           </Suspense>
         ),
@@ -413,7 +414,7 @@ const AppRouter = createBrowserRouter([
       {
         path: "view-profile",
         element: (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<SplashScreen fullScreen={false} />}>
             <LazyInstructorProfile />
           </Suspense>
         ),

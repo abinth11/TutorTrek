@@ -1,104 +1,197 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getAllInstructors } from "../../../api/endpoints/instructor-management";
+import { InstructorApiResponse } from "../../../api/types/apiResponses/api-response-instructors";
+import { USER_AVATAR } from "../../../constants/common";
 
-const PRINCIPLES = [
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2";
+
+const PUBLISHING_PROCESS = [
   {
-    title: "Practitioner-led",
-    body: "Every course is authored by engineers, designers, and researchers who build production systems every day.",
+    step: "01",
+    title: "Instructor application & review",
+    body: "Prospective instructors submit their background, teaching subjects, photo, and credentials. Administrators review each application before enabling publishing access.",
   },
   {
-    title: "Structured for retention",
-    body: "Short, focused video lessons paired with quizzes, downloadable guides, and lesson-level discussions.",
+    step: "02",
+    title: "Course & lesson authoring",
+    body: "Approved instructors structure courses with syllabi, prerequisites, downloadable PDF guidelines, chaptered video lessons, written notes, and multiple-choice quizzes.",
   },
   {
-    title: "Accessible anywhere",
-    body: "Free workshops alongside deep paid tracks so you can explore a field before committing.",
+    step: "03",
+    title: "Enrollment & self-paced study",
+    body: "Learners browse free and paid courses, enroll directly or via Stripe Checkout, track enrolled courses in their dashboard, and ask questions inside lesson discussions.",
   },
 ];
 
 const AboutUs: React.FC = () => {
-  return (
-    <div className='bg-[#F5F5F7] min-h-screen'>
-      {/* Editorial Hero */}
-      <section className='bg-white border-b border-black/[0.06]'>
-        <div className='mx-auto max-w-6xl px-6 py-16 sm:py-20'>
-          <div className='max-w-3xl'>
-            <h1 className='text-4xl font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[52px] leading-[1.08]'>
-              Built for focused, practical learning.
-            </h1>
-            <p className='mt-5 text-[18px] leading-relaxed text-[#6E6E73]'>
-              TutorTrek connects curious learners with experienced practitioners
-              through structured, distraction-free courses designed to help you
-              master real-world skills at your own pace.
-            </p>
-          </div>
+  const [instructors, setInstructors] = useState<InstructorApiResponse[]>([]);
 
-          <div className='mt-12 overflow-hidden rounded-2xl bg-[#E8E8ED] aspect-[21/9]'>
-            <img
-              src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=85'
-              alt='Learners collaborating in a studio'
-              className='h-full w-full object-cover'
-            />
-          </div>
+  useEffect(() => {
+    let cancelled = false;
+    getAllInstructors()
+      .then((res) => {
+        const raw = res?.data?.data;
+        const verified = Array.isArray(raw)
+          ? raw.filter(
+              (i: InstructorApiResponse) =>
+                i.isVerified !== false && !(i as any).isBlocked
+            )
+          : [];
+        if (!cancelled) setInstructors(verified.slice(0, 4));
+      })
+      .catch(() => {
+        if (!cancelled) setInstructors([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <div className='bg-[#FBFBFD]'>
+      {/* Concise Product-Led Intro */}
+      <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-10 sm:pt-16 sm:pb-12 border-b border-black/[0.07]'>
+        <div className='max-w-3xl'>
+          <h1 className='text-[32px] font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[48px] leading-[1.08]'>
+            About TutorTrek
+          </h1>
+          <p className='mt-4 text-[16px] sm:text-[18px] leading-[1.55] text-[#515154]'>
+            TutorTrek connects learners with approved instructors through
+            self-paced courses designed for structured study rather than
+            scattered tutorials.
+          </p>
         </div>
       </section>
 
-      {/* Story + Principles */}
-      <section className='mx-auto max-w-6xl px-6 py-16 space-y-16'>
-        <div className='grid grid-cols-1 gap-8 md:grid-cols-12'>
-          <div className='md:col-span-4'>
-            <h2 className='text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F]'>
-              Why TutorTrek exists
-            </h2>
-          </div>
-          <div className='md:col-span-8 space-y-5 text-[16px] leading-relaxed text-[#6E6E73]'>
-            <p>
-              Most online learning platforms optimize for endless catalogs
-              rather than genuine comprehension. TutorTrek takes the opposite
-              approach: curated courses with clear syllabi, hands-on lessons,
-              and direct conversations with peers and instructors.
-            </p>
-            <p>
-              Whether you are picking up full-stack TypeScript, exploring
-              applied machine learning, or refining your craft in Figma, every
-              lesson is structured so you leave with durable mental models and
-              real work you can ship.
-            </p>
-          </div>
+      {/* Verified Instructor Review & Course Publishing Flow (distinct from Home) */}
+      <section
+        aria-labelledby='publishing-process-heading'
+        className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14 border-b border-black/[0.07]'
+      >
+        <div className='max-w-2xl'>
+          <h2
+            id='publishing-process-heading'
+            className='text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F]'
+          >
+            How courses reach learners
+          </h2>
+          <p className='mt-1.5 text-[14.5px] leading-relaxed text-[#515154]'>
+            Every course in the catalog follows a straightforward review and
+            publishing process.
+          </p>
         </div>
 
-        <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
-          {PRINCIPLES.map((item) => (
-            <div
-              key={item.title}
-              className='rounded-2xl bg-white border border-black/[0.06] p-7'
+        <ol className='mt-8 grid grid-cols-1 gap-8 md:grid-cols-3'>
+          {PUBLISHING_PROCESS.map((item) => (
+            <li
+              key={item.step}
+              className='border-t border-black/[0.08] pt-5'
             >
-              <h3 className='text-[17px] font-semibold text-[#1D1D1F]'>
+              <span className='text-[12px] font-semibold text-[#0071E3] tabular-nums'>
+                {item.step}
+              </span>
+              <h3 className='mt-1.5 text-[16px] font-semibold text-[#1D1D1F]'>
                 {item.title}
               </h3>
-              <p className='mt-2.5 text-[14.5px] leading-relaxed text-[#6E6E73]'>
+              <p className='mt-2 text-[14px] leading-relaxed text-[#515154]'>
                 {item.body}
               </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
+      </section>
 
-        {/* Quiet CTA */}
-        <div className='rounded-2xl bg-white border border-black/[0.06] p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6'>
+      {/* Real Instructors Proof (only rendered when real approved profiles load) */}
+      {instructors.length > 0 && (
+        <section
+          aria-labelledby='about-instructors-heading'
+          className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14 border-b border-black/[0.07]'
+        >
+          <div className='flex flex-wrap items-baseline justify-between gap-3 mb-8'>
+            <div>
+              <h2
+                id='about-instructors-heading'
+                className='text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F]'
+              >
+                Instructors teaching on TutorTrek
+              </h2>
+              <p className='mt-1 text-[14px] text-[#515154]'>
+                Approved instructors currently publishing courses in the
+                catalog.
+              </p>
+            </div>
+            <Link
+              to='/tutors'
+              className={`text-[14px] font-medium text-[#0071E3] hover:underline rounded ${focusRing}`}
+            >
+              View all instructors &rsaquo;
+            </Link>
+          </div>
+
+          <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'>
+            {instructors.map((inst) => {
+              const fullName = `${inst.firstName} ${inst.lastName}`.trim();
+              const subjects = Array.isArray(inst.subjects)
+                ? inst.subjects.slice(0, 2).join(" · ")
+                : "";
+              return (
+                <Link
+                  key={inst._id}
+                  to={`/tutors/${inst._id}`}
+                  className={`group border-t border-black/[0.08] pt-5 transition-colors hover:border-[#0071E3] rounded-b-lg ${focusRing}`}
+                >
+                  <div className='flex items-center gap-3'>
+                    <img
+                      src={inst.profileUrl || USER_AVATAR}
+                      alt={fullName}
+                      loading='lazy'
+                      className='h-11 w-11 rounded-full object-cover ring-1 ring-black/10 shrink-0'
+                    />
+                    <div className='min-w-0'>
+                      <p className='truncate text-[15px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors'>
+                        {fullName}
+                      </p>
+                      {subjects && (
+                        <p className='truncate text-[12px] text-[#515154]'>
+                          {subjects}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {inst.qualification && (
+                    <p className='mt-3 text-[12.5px] text-[#6E6E73] line-clamp-2'>
+                      {inst.qualification}
+                    </p>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Calm Closing Action */}
+      <section className='mx-auto max-w-6xl px-4 sm:px-6 py-12'>
+        <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5'>
           <div>
-            <h2 className='text-2xl font-semibold tracking-[-0.02em] text-[#1D1D1F]'>
-              Ready to start learning?
+            <h2 className='text-[22px] font-semibold tracking-[-0.02em] text-[#1D1D1F]'>
+              Explore the catalog or apply to teach.
             </h2>
-            <p className='mt-1 text-[15px] text-[#6E6E73]'>
-              Browse the catalog or meet the instructors behind the courses.
+            <p className='mt-1 text-[15px] text-[#515154]'>
+              Browse available courses or submit an instructor application.
             </p>
           </div>
-          <div className='flex flex-wrap items-center gap-3 shrink-0'>
-            <Link to='/courses' className='apple-btn-primary px-6'>
-              Explore Courses
+          <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0'>
+            <Link to='/courses' className='apple-btn-primary px-6 text-[14px]'>
+              Browse courses
             </Link>
-            <Link to='/tutors' className='apple-btn-secondary px-6'>
-              Meet Tutors
+            <Link
+              to='/instructors/register'
+              className='apple-btn-secondary px-6 text-[14px]'
+            >
+              Apply to teach
             </Link>
           </div>
         </div>
