@@ -17,8 +17,7 @@ export const instructorRegister = async (
   authService: ReturnType<AuthServiceInterface>,
   cloudService: ReturnType<CloudServiceInterface>
 ) => {
-  console.log(files);
-  instructor.certificates=[]
+  instructor.certificates = [];
   // Use object destructuring and default value
   const { password = '', email = '' }: InstructorInterface = instructor;
   instructor.email = email.toLowerCase();
@@ -52,7 +51,6 @@ export const instructorRegister = async (
   if (password) {
     instructor.password = await authService.hashPassword(password);
   }
-  console.log(instructor)
 
   // Add instructor to the repository
   const response = await instructorRepository.addInstructor(instructor);
