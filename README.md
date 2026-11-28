@@ -127,10 +127,12 @@ cp client/.env.example client/.env
 
 | Variable | Required for Local Dev | Description |
 | --- | --- | --- |
-| `REACT_APP_API_BASE_URL` | Yes | Backend API base URL (e.g. `http://localhost:4000`) |
+| `REACT_APP_API_BASE_URL` | Yes | Backend API base URL (e.g. `http://localhost:4000`; defaults to `http://localhost:4000` in development if unset) |
 | `REACT_APP_REDIRECT_URI` | Yes | Frontend app URL (e.g. `http://localhost:3000`) |
 | `REACT_APP_CLIENT_ID` | Optional | Google OAuth Client ID (`*.apps.googleusercontent.com`); Google sign-in UI is hidden if omitted |
 | `REACT_APP_STRIPE_PUBLISHABLE_KEY` | Optional | Stripe publishable key for course checkout |
+
+> **Tip:** Create React App reads `client/.env` at startup/build time. If you create or edit `client/.env`, restart `npm start` for changes to take effect.
 
 ### 4. Seed the local database (recommended)
 
