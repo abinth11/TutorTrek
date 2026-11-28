@@ -6,19 +6,21 @@ import { useDispatch } from "react-redux";
 import { setToken } from "../../redux/reducers/authSlice";
 import CONFIG_KEYS from "../../config";
 
+export const isGoogleAuthConfigured = (): boolean => {
+  const clientId = CONFIG_KEYS.GOOGLE_AUTH_CLIENT_ID || "";
+  return clientId.endsWith(".apps.googleusercontent.com");
+};
+
 function GoogleAuthComponent(): JSX.Element | null {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const clientId = CONFIG_KEYS.GOOGLE_AUTH_CLIENT_ID || "";
-  const isGoogleConfigured = clientId.endsWith(".apps.googleusercontent.com");
-
-  if (!isGoogleConfigured) {
+  if (!isGoogleAuthConfigured()) {
     return null;
   }
 
   const errorMessage = (): void => {
-    toast.error("error from google login", {
+    toast.error("Google sign-in failed. Please try again.", {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
   };
@@ -29,40 +31,39 @@ function GoogleAuthComponent(): JSX.Element | null {
         const {
           accessToken,
           refreshToken,
-        }: { accessToken: string; refreshToken: string } = response
-        dispatch(setToken({ accessToken, refreshToken,userType:"student" }));
+        }: { accessToken: string; refreshToken: string } = response;
+        dispatch(setToken({ accessToken, refreshToken, userType: "student" }));
         toast.success(response?.message, {
           position: toast.POSITION.BOTTOM_RIGHT,
         });
-        response.status==="success"&&navigate("/");
+        if (response.status === "success") {
+          navigate("/");
+        }
       })
-      .catch((error:any) => {
-        toast.error(error?.data?.message, {
+      .catch((error: any) => {
+        toast.error(error?.data?.message || "Google sign-in failed.", {
           position: toast.POSITION.BOTTOM_RIGHT,
         });
       });
   };
 
   return (
-    <div className='mb-5 '>
-      <div className="flex justify-center">
+    <div className='flex justify-center'>
       <GoogleLogin
-        width="280px" // Small devices
+        width='280px'
         size='large'
-        // theme="filled_blue"
-        logo_alignment="center"
-        shape="pill"
+        logo_alignment='center'
+        shape='pill'
         auto_select={false}
-        type="standard"
-        ux_mode="popup"
-          onSuccess={(response) => {
-            if (response) {
-              handleSignInWithGoogle(response.credential ?? "empty response");
-            }
-          }}
-          onError={errorMessage}
-        />
-      </div>
+        type='standard'
+        ux_mode='popup'
+        onSuccess={(response) => {
+          if (response?.credential) {
+            handleSignInWithGoogle(response.credential);
+          }
+        }}
+        onError={errorMessage}
+      />
     </div>
   );
 }

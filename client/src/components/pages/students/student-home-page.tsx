@@ -418,6 +418,22 @@ const StudentHomePage: React.FC = () => {
             </Link>
           </div>
         )}
+
+        {/* Distinct Instructor Recruitment Invitation */}
+        <div className='mt-8 pt-6 border-t border-black/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[14px]'>
+          <p className='text-[#515154]'>
+            <strong className='font-semibold text-[#1D1D1F]'>
+              Teach on TutorTrek?
+            </strong>{" "}
+            Share practical expertise by publishing structured courses.
+          </p>
+          <Link
+            to='/instructors/register'
+            className={`font-medium text-[#0071E3] hover:underline shrink-0 rounded py-1 self-start sm:self-auto ${focusRing}`}
+          >
+            Submit an instructor application &rsaquo;
+          </Link>
+        </div>
       </section>
 
       {/* 5. One Clear Closing Action (no nested card box, no repeated Browse CTA) */}

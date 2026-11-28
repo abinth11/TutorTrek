@@ -259,6 +259,26 @@ const ListAllInstructors: React.FC = () => {
             </Link>
           </div>
         )}
+
+        {/* Always-visible Instructor Recruitment Callout */}
+        <div className='mt-12 pt-8 border-t border-black/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+          <div className='max-w-xl'>
+            <h2 className='text-[20px] font-semibold tracking-[-0.02em] text-[#1D1D1F]'>
+              Teach on TutorTrek
+            </h2>
+            <p className='mt-1 text-[14px] leading-relaxed text-[#515154]'>
+              Publish chaptered video courses, lesson quizzes, and study guides
+              for learners. Instructor applications are reviewed before
+              publishing.
+            </p>
+          </div>
+          <Link
+            to='/instructors/register'
+            className='apple-btn-secondary px-6 text-[14px] shrink-0 self-start sm:self-auto'
+          >
+            Apply as an instructor
+          </Link>
+        </div>
       </section>
     </div>
   );
