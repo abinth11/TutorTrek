@@ -20,6 +20,28 @@ const cloudFront = new CloudFrontClient({
   region: configKeys.AWS_BUCKET_REGION,
 });
 
+const SAMPLE_VIDEO_URLS: Record<string, string> = {
+  'sample-video-1':
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+  'sample-video-2':
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+  'sample-video-3':
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+  'sample-video-4':
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+};
+
+const resolveDirectUrl = (fileKey: string): string | null => {
+  if (!fileKey) return null;
+  if (fileKey.startsWith('http://') || fileKey.startsWith('https://')) {
+    return fileKey;
+  }
+  if (SAMPLE_VIDEO_URLS[fileKey]) {
+    return SAMPLE_VIDEO_URLS[fileKey];
+  }
+  return null;
+};
+
 const randomImageName = (bytes = 32) => crypto.randomBytes(bytes).toString('hex');
 
 export const s3Service = () => {
@@ -62,6 +84,10 @@ export const s3Service = () => {
   };
 
   const getFile = async (fileKey: string) => {
+    const directUrl = resolveDirectUrl(fileKey);
+    if (directUrl) {
+      return directUrl;
+    }
     const getObjectParams = {
       Bucket: configKeys.AWS_BUCKET_NAME,
       Key: fileKey,
@@ -83,6 +109,10 @@ export const s3Service = () => {
   };
 
   const getCloudFrontUrl = async (fileKey: string) => {
+    const directUrl = resolveDirectUrl(fileKey);
+    if (directUrl) {
+      return directUrl;
+    }
     const getDistributionParams = {
       Id: configKeys.CLOUDFRONT_DISTRIBUTION_ID,
     };
