@@ -1,64 +1,174 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getTrendingCourses } from "../../../api/endpoints/course/course";
+import { ApiResponseTrending } from "../../../api/types/apiResponses/api-response-home-page-listing";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2";
+
+const PLANNED_ITEMS = [
+  {
+    title: "Study Cohorts",
+    status: "In progress",
+    body: "Small groups progressing through the same course together on a shared weekly cadence.",
+  },
+  {
+    title: "Topic Channels",
+    status: "Planned",
+    body: "Cross-course spaces organized by subject for architecture questions and resource sharing.",
+  },
+  {
+    title: "Instructor Office Hours",
+    status: "Planned",
+    body: "Scheduled Q&A sessions with verified course authors.",
+  },
+];
 
 const CommunityHome: React.FC = () => {
+  const [courses, setCourses] = useState<ApiResponseTrending[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getTrendingCourses()
+      .then((res) => {
+        if (!cancelled && Array.isArray(res?.data)) {
+          setCourses(res.data.slice(0, 3));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCourses([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <div className='bg-[#F5F5F7] min-h-screen'>
-      <section className='bg-white border-b border-black/[0.06]'>
-        <div className='mx-auto max-w-6xl px-6 py-16 sm:py-20'>
-          <div className='max-w-2xl'>
-            <h1 className='text-4xl font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[48px] leading-tight'>
-              Community
-            </h1>
-            <p className='mt-4 text-[18px] leading-relaxed text-[#6E6E73]'>
-              Dedicated topic channels, peer code reviews, and live instructor
-              office hours are currently in development.
-            </p>
-            <div className='mt-8 flex flex-wrap items-center gap-4'>
-              <Link to='/courses' className='apple-btn-primary px-6'>
-                Join Course Discussions
-              </Link>
-              <Link
-                to='/contact'
-                className='text-[15px] font-medium text-[#0071E3] hover:underline'
-              >
-                Request early access &rsaquo;
-              </Link>
-            </div>
-          </div>
+    <div className='bg-[#FBFBFD] min-h-screen'>
+      {/* Editorial Intro */}
+      <section className='mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-10 sm:pt-16 sm:pb-12 border-b border-black/[0.07]'>
+        <div className='max-w-2xl'>
+          <h1 className='text-[32px] font-semibold tracking-[-0.035em] text-[#1D1D1F] sm:text-[44px] leading-[1.08]'>
+            Community
+          </h1>
+          <p className='mt-4 text-[16px] sm:text-[18px] leading-[1.55] text-[#515154]'>
+            Today, learners connect through peer discussions attached directly
+            to every course lesson. Broader community spaces are still in
+            development.
+          </p>
         </div>
       </section>
 
-      <section className='mx-auto max-w-6xl px-6 py-14'>
+      {/* Available Now */}
+      <section
+        aria-labelledby='available-now-heading'
+        className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14 border-b border-black/[0.07]'
+      >
+        <div className='grid grid-cols-1 gap-8 lg:grid-cols-12 items-start'>
+          <div className='lg:col-span-5'>
+            <span className='inline-flex items-center rounded-full bg-[#E8F5E9] px-3 py-1 text-[12px] font-semibold text-[#1B5E20]'>
+              Available now
+            </span>
+            <h2
+              id='available-now-heading'
+              className='mt-3 text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F]'
+            >
+              Lesson-level peer discussions
+            </h2>
+            <p className='mt-2.5 text-[15px] leading-relaxed text-[#515154]'>
+              Open any course lesson and switch to the{" "}
+              <strong className='font-medium text-[#1D1D1F]'>Discussion</strong>{" "}
+              tab beneath the video player to post questions, read replies, and
+              share notes with learners studying the exact same topic.
+            </p>
+            <div className='mt-6'>
+              <Link
+                to='/courses'
+                className='apple-btn-primary w-full sm:w-auto px-6 text-[14px]'
+              >
+                Browse courses with discussions
+              </Link>
+            </div>
+          </div>
+
+          {courses.length > 0 && (
+            <div className='lg:col-span-7'>
+              <p className='text-[12px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] mb-3'>
+                Courses with lesson discussions
+              </p>
+              <ul className='divide-y divide-black/[0.07] border-y border-black/[0.07]'>
+                {courses.map((course) => {
+                  const instructor = `${course.instructorFirstName ?? ""} ${
+                    course.instructorLastName ?? ""
+                  }`.trim();
+                  return (
+                    <li key={course._id}>
+                      <Link
+                        to={`/courses/${course._id}`}
+                        className={`group flex items-center justify-between gap-4 py-4 transition-colors hover:text-[#0071E3] rounded ${focusRing}`}
+                      >
+                        <div className='min-w-0'>
+                          <p className='text-[15px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors truncate'>
+                            {course.title}
+                          </p>
+                          {instructor && (
+                            <p className='mt-0.5 text-[13px] text-[#515154]'>
+                              Taught by {instructor}
+                            </p>
+                          )}
+                        </div>
+                        <span className='shrink-0 text-[13px] font-medium text-[#0071E3]'>
+                          Open course &rsaquo;
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* In Progress & Planned */}
+      <section
+        aria-labelledby='roadmap-heading'
+        className='mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-14'
+      >
+        <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8'>
+          <div className='max-w-xl'>
+            <h2
+              id='roadmap-heading'
+              className='text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1D1D1F]'
+            >
+              In development &amp; planned
+            </h2>
+            <p className='mt-1.5 text-[14px] text-[#515154]'>
+              These community features are not live yet. Let us know which ones
+              would help your learning most.
+            </p>
+          </div>
+          <Link
+            to='/contact'
+            className={`text-[14px] font-medium text-[#0071E3] hover:underline shrink-0 rounded py-1 ${focusRing}`}
+          >
+            Share interest or feedback &rsaquo;
+          </Link>
+        </div>
+
         <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
-          {[
-            {
-              title: "Lesson Discussions",
-              status: "Available now",
-              body: "Ask questions and share takeaways directly beneath every lesson video.",
-            },
-            {
-              title: "Study Cohorts",
-              status: "In progress",
-              body: "Small weekly accountability groups working through the same course track together.",
-            },
-            {
-              title: "Instructor Office Hours",
-              status: "Planned",
-              body: "Live Q&A sessions with course authors for architecture reviews and career advice.",
-            },
-          ].map((item) => (
+          {PLANNED_ITEMS.map((item) => (
             <div
               key={item.title}
-              className='rounded-2xl bg-white border border-black/[0.06] p-6'
+              className='border-t border-black/[0.08] pt-5'
             >
-              <span className='text-[12px] font-medium text-[#6E6E73]'>
+              <span className='inline-flex items-center rounded-full bg-black/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-[#515154]'>
                 {item.status}
               </span>
-              <h2 className='mt-1.5 text-[17px] font-semibold text-[#1D1D1F]'>
+              <h3 className='mt-2.5 text-[16px] font-semibold text-[#1D1D1F]'>
                 {item.title}
-              </h2>
-              <p className='mt-2 text-[14px] leading-relaxed text-[#6E6E73]'>
+              </h3>
+              <p className='mt-1.5 text-[14px] leading-relaxed text-[#515154]'>
                 {item.body}
               </p>
             </div>
