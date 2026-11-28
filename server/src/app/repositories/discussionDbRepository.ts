@@ -7,6 +7,9 @@ export const discussionDbRepository = (
   const addDiscussion = async (discussionInfo: AddDiscussionInterface) =>
     await repository.addDiscussion(discussionInfo);
 
+  const getDiscussionById = async (id: string) =>
+    await repository.getDiscussionById(id);
+
   const getDiscussionsByLesson = async (lessonId: string) =>
     await repository.getDiscussionsByLesson(lessonId);
 
@@ -20,6 +23,7 @@ export const discussionDbRepository = (
 
   return {
     addDiscussion,
+    getDiscussionById,
     getDiscussionsByLesson,
     editDiscussion,
     deleteDiscussionById,

@@ -37,7 +37,9 @@ export const studentRepositoryMongoDB = () => {
   };
 
   const getAllStudents = async () => {
-    const students: StudentInterface[] | null = await Student.find({});
+    const students: StudentInterface[] | null = await Student.find({}).select(
+      '-password'
+    );
     return students;
   };
 
@@ -58,7 +60,7 @@ export const studentRepositoryMongoDB = () => {
   const getAllBlockedStudents = async () => {
     const blockedStudents: StudentInterface[] | null = await Student.find({
       isBlocked: true
-    });
+    }).select('-password');
     return blockedStudents;
   };
 

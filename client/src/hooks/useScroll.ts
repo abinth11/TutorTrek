@@ -20,10 +20,12 @@
         window.addEventListener('scroll', handleScroll);
     
         return () => {
+          handleScroll.cancel();
           window.removeEventListener('scroll', handleScroll);
         };
       }, [prevScrollPos]);
 
+    return isHeaderVisible;
  }
  
 

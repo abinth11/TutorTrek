@@ -8,6 +8,7 @@
     "Atomics": "readonly",
     "SharedArrayBuffer": "readonly"
   },
+  "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "ecmaVersion": 2020,
     "sourceType": "module"
@@ -24,6 +25,10 @@
     "operator-linebreak": "off",
     "prettier/prettier": "error"
   },
-  "extends": ["airbnb-base", "prettier"],
-  "plugins": ["prettier"]
+  "extends": [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",
+    "prettier"
+  ],
+  "plugins": ["@typescript-eslint", "prettier"]
 }

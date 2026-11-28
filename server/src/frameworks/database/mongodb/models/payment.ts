@@ -12,7 +12,7 @@ interface PaymentI extends Document {
 }
 
 const paymentSchema: Schema<PaymentI> = new Schema({
-  paymentId: { type: String, required: true },
+  paymentId: { type: String, required: true, unique: true },
   studentId:{ type: String, required: true },
   courseId: { type: String, required: true },
   amount: { type: Number, required: true },

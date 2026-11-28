@@ -39,6 +39,8 @@ import { enrollStudentU } from '../../app/usecases/course/enroll';
 import { PaymentInfo } from '../../types/payment';
 import { PaymentInterface } from '../../app/repositories/paymentDbRepository';
 import { PaymentImplInterface } from '../../frameworks/database/mongodb/repositories/paymentRepoMongodb';
+import { PaymentServiceInterface } from '../../app/services/paymentServiceInterface';
+import { PaymentServiceImpl } from '../../frameworks/services/paymentService';
 import {
   getRecommendedCourseByStudentU,
   getTrendingCourseU
@@ -63,6 +65,8 @@ const courseController = (
   discussionDbRepositoryImpl: DiscussionRepoMongodbInterface,
   paymentDbRepository: PaymentInterface,
   paymentDbRepositoryImpl: PaymentImplInterface,
+  paymentServiceInterface: PaymentServiceInterface,
+  paymentServiceImpl: PaymentServiceImpl,
   cacheDbRepository: CacheRepositoryInterface,
   cacheDbRepositoryImpl: RedisRepositoryImpl,
   cacheClient: RedisClient
@@ -75,6 +79,7 @@ const courseController = (
     discussionDbRepositoryImpl()
   );
   const dbRepositoryPayment = paymentDbRepository(paymentDbRepositoryImpl());
+  const paymentService = paymentServiceInterface(paymentServiceImpl());
   const dbRepositoryCache = cacheDbRepository(
     cacheDbRepositoryImpl(cacheClient)
   );
@@ -91,7 +96,7 @@ const courseController = (
         cloudService,
         dbRepositoryCourse
       );
-      console.log(response)
+      await dbRepositoryCache.clearCache('all-courses');
       res.status(201).json({
         status: 'success',
         message:
@@ -114,6 +119,7 @@ const courseController = (
       cloudService,
       dbRepositoryCourse
     );
+    await dbRepositoryCache.clearCache('all-courses');
     res.status(200).json({
       status: 'success',
       message: 'Successfully updated the course',
@@ -174,8 +180,13 @@ const courseController = (
     const courseId = req.params.courseId;
     const lesson = req.body;
     const medias = req.files as Express.Multer.File[];
-    const questions = JSON.parse(lesson.questions);
-    lesson.questions = questions;
+    if (typeof lesson.questions === 'string') {
+      try {
+        lesson.questions = JSON.parse(lesson.questions);
+      } catch {
+        lesson.questions = [];
+      }
+    }
     await addLessonsU(
       medias,
       courseId,
@@ -183,7 +194,8 @@ const courseController = (
       lesson,
       dbRepositoryLesson,
       cloudService,
-      dbRepositoryQuiz
+      dbRepositoryQuiz,
+      dbRepositoryCourse
     );
     res.status(200).json({
       status: 'success',
@@ -193,14 +205,21 @@ const courseController = (
   });
 
   const editLesson = asyncHandler(async (req: CustomRequest, res: Response) => {
+    const instructorId = req.user?.Id;
     const lesson = req.body;
     const lessonId = req.params.lessonId;
     const medias = req.files as Express.Multer.File[];
-    const questions = JSON.parse(lesson.questions);
-    lesson.questions = questions;
+    if (typeof lesson.questions === 'string') {
+      try {
+        lesson.questions = JSON.parse(lesson.questions);
+      } catch {
+        lesson.questions = [];
+      }
+    }
     await editLessonsU(
       medias,
       lessonId,
+      instructorId,
       lesson,
       dbRepositoryLesson,
       cloudService,
@@ -281,37 +300,51 @@ const courseController = (
     }
   );
 
-  const editDiscussions = asyncHandler(async (req: Request, res: Response) => {
-    const discussionId: string = req.params.discussionId;
-    const message: string = req.body.message;
-    await editDiscussionU(discussionId, message, dbRepositoryDiscussion);
-    res.status(200).json({
-      status: 'success',
-      message: 'Successfully edited your comment',
-      data: null
-    });
-  });
+  const editDiscussions = asyncHandler(
+    async (req: CustomRequest, res: Response) => {
+      const discussionId: string = req.params.discussionId;
+      const userId = req.user?.Id;
+      const message: string = req.body.message;
+      await editDiscussionU(
+        discussionId,
+        userId,
+        message,
+        dbRepositoryDiscussion
+      );
+      res.status(200).json({
+        status: 'success',
+        message: 'Successfully edited your comment',
+        data: null
+      });
+    }
+  );
 
-  const deleteDiscussion = asyncHandler(async (req: Request, res: Response) => {
-    const discussionId: string = req.params.discussionId;
-    await deleteDiscussionByIdU(discussionId, dbRepositoryDiscussion);
-    res.status(200).json({
-      status: 'success',
-      message: 'Successfully deleted your comment',
-      data: null
-    });
-  });
+  const deleteDiscussion = asyncHandler(
+    async (req: CustomRequest, res: Response) => {
+      const discussionId: string = req.params.discussionId;
+      const userId = req.user?.Id;
+      await deleteDiscussionByIdU(discussionId, userId, dbRepositoryDiscussion);
+      res.status(200).json({
+        status: 'success',
+        message: 'Successfully deleted your comment',
+        data: null
+      });
+    }
+  );
 
-  const replyDiscussion = asyncHandler(async (req: Request, res: Response) => {
-    const discussionId: string = req.params.discussionId;
-    const reply = req.body.reply;
-    await replyDiscussionU(discussionId, reply, dbRepositoryDiscussion);
-    res.status(200).json({
-      status: 'success',
-      message: 'Successfully replied to a comment',
-      data: null
-    });
-  });
+  const replyDiscussion = asyncHandler(
+    async (req: CustomRequest, res: Response) => {
+      const discussionId: string = req.params.discussionId;
+      const userId = req.user?.Id;
+      const reply = req.body.reply;
+      await replyDiscussionU(discussionId, userId, reply, dbRepositoryDiscussion);
+      res.status(200).json({
+        status: 'success',
+        message: 'Successfully replied to a comment',
+        data: null
+      });
+    }
+  );
 
   const getRepliesByDiscussion = asyncHandler(
     async (req: Request, res: Response) => {
@@ -341,7 +374,8 @@ const courseController = (
         studentId,
         paymentInfo,
         dbRepositoryCourse,
-        dbRepositoryPayment
+        dbRepositoryPayment,
+        paymentService
       );
       res.status(200).json({
         status: 'success',
@@ -398,17 +432,20 @@ const courseController = (
   );
 
   const searchCourse = asyncHandler(async (req: Request, res: Response) => {
-    const { search, filter } = req.query as { search: string; filter: string };
-    const key = search.trim()===""?search:filter
+    const search =
+      typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    const filter =
+      typeof req.query.filter === 'string' ? req.query.filter.trim() : '';
+    const key = `course-search:${search}:${filter}`;
     const searchResult = await searchCourseU(
       search,
       filter,
       cloudService,
       dbRepositoryCourse
     );
-    if (searchResult.length) {
+    if (searchResult.length && (search || filter)) {
       const cacheOptions = {
-        key: `${key}`,
+        key,
         expireTimeSec: 600,
         data: JSON.stringify(searchResult)
       };

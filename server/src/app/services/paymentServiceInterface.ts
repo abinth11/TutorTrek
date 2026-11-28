@@ -5,10 +5,14 @@ export const paymentServiceInterface = (
 ) => {
   const createPaymentIntent = async (amount:number) => await service.createPaymentIntent(amount);
 
+  const retrievePaymentIntent = async (paymentIntentId: string) =>
+    await service.retrievePaymentIntent(paymentIntentId);
+
   const getConfig = () => service.getConfig()
 
   return {
     createPaymentIntent,
+    retrievePaymentIntent,
     getConfig
   };
 };

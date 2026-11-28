@@ -19,7 +19,9 @@ export const refreshTokenRepositoryMongoDB = () => {
   };
 
   const findRefreshToken = async (refreshToken: string) => {
-    const convertedToken = refreshToken.split(' ')[1]
+    const convertedToken = refreshToken.startsWith('Bearer ')
+      ? refreshToken.split(' ')[1]
+      : refreshToken;
     const token = await RefreshToken.findOne({ token: convertedToken });
     return token;
   };

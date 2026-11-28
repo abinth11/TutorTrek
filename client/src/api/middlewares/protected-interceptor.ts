@@ -6,12 +6,24 @@ const api: AxiosInstance = axios.create({
   baseURL: CONFIG_KEYS.API_BASE_URL,
 });
 
+const readStoredToken = (key: "accessToken" | "refreshToken"): string => {
+  const raw = localStorage.getItem(key);
+  if (!raw) return "";
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed?.[key] || "";
+  } catch {
+    return raw;
+  }
+};
+
+let refreshPromise: Promise<string> | null = null;
+
 api.interceptors.request.use(
   (config) => {
-    const tokenString = localStorage.getItem("accessToken");
-    if (tokenString) {
-      const token = JSON.parse(tokenString);
-      config.headers.Authorization = `Bearer ${token.accessToken}`;
+    const accessToken = readStoredToken("accessToken");
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
   },
@@ -26,33 +38,50 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     // Check if the response status is 401 (unauthorized) and it's not a retry request
-    if (error?.response?.status === 401 && !originalRequest._retry) {
+    if (error?.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      const tokenString = localStorage.getItem("refreshToken");
-      let token;
-      if (tokenString) {
-        token = JSON.parse(tokenString);
+      const refreshToken = readStoredToken("refreshToken");
+      if (!refreshToken) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        window.dispatchEvent(new Event("sessionExpired"));
+        return Promise.reject(error);
       }
+
       try {
-        const newAccessToken = await refreshTokenApi(token?.refreshToken);
+        if (!refreshPromise) {
+          refreshPromise = refreshTokenApi(refreshToken).finally(() => {
+            refreshPromise = null;
+          });
+        }
+        const newAccessToken = await refreshPromise;
         localStorage.setItem(
           "accessToken",
           JSON.stringify({
             accessToken: newAccessToken,
           })
         );
+        originalRequest.headers = originalRequest.headers || {};
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (err) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        window.dispatchEvent(new Event("sessionExpired"));
         return Promise.reject(err);
       }
     }
 
-    // Check if the response status is 403 (forbidden)
-    if (error?.response?.status === 403) {
-      window.dispatchEvent(new Event("sessionExpired"));
+    // Only expire session on 403 if the account is blocked
+    if (
+      error?.response?.status === 403 &&
+      typeof error?.response?.data?.message === "string" &&
+      error.response.data.message.toLowerCase().includes("blocked")
+    ) {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      window.dispatchEvent(new Event("sessionExpired"));
     }
 
     return Promise.reject(error);

@@ -53,7 +53,7 @@ export const courseRepositoryMongodb = () => {
   const enrollStudent = async (courseId: string, studentId: string) => {
     const response = await Course.updateOne(
       { _id: new mongoose.Types.ObjectId(courseId) },
-      { $push: { coursesEnrolled: studentId } }
+      { $addToSet: { coursesEnrolled: new mongoose.Types.ObjectId(studentId) } }
     );
     return response;
   };
@@ -116,6 +116,11 @@ export const courseRepositoryMongodb = () => {
 
   const getTrendingCourses = async () => {
     const courses = await Course.aggregate([
+      {
+        $addFields: {
+          enrolledCount: { $size: { $ifNull: ['$coursesEnrolled', []] } }
+        }
+      },
       {
         $sort: { enrolledCount: -1 }
       },
@@ -228,25 +233,44 @@ export const courseRepositoryMongodb = () => {
     searchQuery: string,
     filterQuery: string
   ) => {
-    let query = {};
-    if (searchQuery && filterQuery) {
-      query = {
-        $and: [
-          { $text: { $search: searchQuery } },
-          { isFree: isFree },
-        ],
-      };
+    const conditions: Record<string, any>[] = [];
+
+    if (searchQuery?.trim()) {
+      const escaped = searchQuery
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      conditions.push({
+        $or: [
+          { title: regex },
+          { category: regex },
+          { level: regex },
+          { tags: regex }
+        ]
+      });
     }
-    else if (searchQuery) {
-      query = { $text: { $search: searchQuery } };
+
+    if (isFree) {
+      conditions.push({ isPaid: false });
     }
-    else if (filterQuery) {
-      query = { isFree: isFree };
+
+    if (filterQuery?.trim()) {
+      const normalized = filterQuery.trim().toLowerCase();
+      if (normalized === 'free') {
+        conditions.push({ isPaid: false });
+      } else if (normalized === 'paid') {
+        conditions.push({ isPaid: true });
+      } else {
+        const escapedFilter = filterQuery
+          .trim()
+          .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        conditions.push({ category: new RegExp(`^${escapedFilter}$`, 'i') });
+      }
     }
-    const courses = await Course.find(query, {
-      score: { $meta: "textScore" },
-    }).sort({ score: { $meta: "textScore" } });
-  
+
+    const query = conditions.length > 0 ? { $and: conditions } : {};
+    const courses = await Course.find(query);
+
     return courses;
   };
   

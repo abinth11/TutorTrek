@@ -23,7 +23,10 @@ const CourseCard:React.FC<CourseInterface> = ({rating,price,isPaid,title,thumbna
             </p>
           </div>
           <div className="flex items-center gap-1.5">
-            <Rating value={rating} readonly />
+            <Rating
+              value={Math.min(5, Math.max(0, Math.round(rating || 0)))}
+              readonly
+            />
             <p className="text-blue-gray text-sm font-normal">{rating}</p>
           </div>
         </div>

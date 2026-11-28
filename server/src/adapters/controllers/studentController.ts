@@ -69,7 +69,12 @@ const studentController = (
 
   const updateProfile = asyncHandler(
     async (req: CustomRequest, res: Response) => {
-      const studentInfo: StudentUpdateInfo = req.body;
+      const { firstName, lastName, email, mobile, interests } = req.body;
+      const studentInfo: StudentUpdateInfo = Object.fromEntries(
+        Object.entries({ firstName, lastName, email, mobile, interests }).filter(
+          ([, value]) => value !== undefined
+        )
+      ) as StudentUpdateInfo;
       const studentId: string | undefined = req.user?.Id;
       const profilePic: Express.Multer.File = req.file as Express.Multer.File;
       await updateProfileU(
@@ -79,7 +84,9 @@ const studentController = (
         cloudService,
         dbRepositoryStudent
       );
-      await dbRepositoryCache.clearCache(studentId ?? '');
+      if (studentId) {
+        await dbRepositoryCache.clearCache(`student:${studentId}`);
+      }
       res.status(200).json({
         status: 'success',
         message: 'Successfully updated your profile',
@@ -96,12 +103,14 @@ const studentController = (
         cloudService,
         dbRepositoryStudent
       );
-      const cacheOptions = {
-        key: `${studentId}`,
-        expireTimeSec: 600,
-        data: JSON.stringify(studentDetails)
-      };
-      await dbRepositoryCache.setCache(cacheOptions);
+      if (studentId) {
+        const cacheOptions = {
+          key: `student:${studentId}`,
+          expireTimeSec: 600,
+          data: JSON.stringify(studentDetails)
+        };
+        await dbRepositoryCache.setCache(cacheOptions);
+      }
       res.status(200).json({
         status: 'success',
         message: 'Successfully retrieved student details',

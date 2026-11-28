@@ -1,5 +1,5 @@
 # Build stage
-FROM node:18-alpine AS build
+FROM node:20-alpine AS build
 
 WORKDIR /usr/src/nodeapp
 
@@ -7,25 +7,22 @@ RUN chown -R node:node /usr/src/nodeapp
 
 USER node
 
-COPY *.json ./
+COPY --chown=node:node package.json tsconfig*.json yarn.lock ./
 
 RUN yarn install --frozen-lockfile
 
-COPY src src
-
-# Install TypeScript here (tsc)
-RUN yarn global add typescript
+COPY --chown=node:node src src
 
 RUN yarn run build
 
 # Production stage
-FROM node:18-alpine
+FROM node:20-alpine
 
 WORKDIR /usr/src/nodeapp
 
 RUN chown -R node:node /usr/src/nodeapp
 
-COPY package*.json ./
+COPY --chown=node:node package.json yarn.lock ./
 
 RUN yarn install --frozen-lockfile --production=true
 

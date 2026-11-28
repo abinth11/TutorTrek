@@ -57,9 +57,21 @@ export const studentLogin = async (
   authService: ReturnType<AuthServiceInterface>
 ) => {
   const student: StudentInterface | null =
-    await studentRepository.getStudentByEmail(email);
+    await studentRepository.getStudentByEmail(email?.toLowerCase());
   if (!student) {
     throw new AppError("this user doesn't exist", HttpStatusCodes.NOT_FOUND);
+  }
+  if (student.isBlocked) {
+    throw new AppError(
+      'Your account has been blocked. Please contact support.',
+      HttpStatusCodes.FORBIDDEN
+    );
+  }
+  if (!student.password) {
+    throw new AppError(
+      'Please sign in with Google for this account',
+      HttpStatusCodes.BAD_REQUEST
+    );
   }
   const isPasswordCorrect = await authService.comparePassword(
     password,
@@ -100,6 +112,12 @@ export const signInWithGoogle = async (
   const user = await googleAuthService.verify(credential);
   const isUserExist = await studentRepository.getStudentByEmail(user.email);
   if (isUserExist) {
+    if (isUserExist.isBlocked) {
+      throw new AppError(
+        'Your account has been blocked. Please contact support.',
+        HttpStatusCodes.FORBIDDEN
+      );
+    }
     const payload = {
       Id: isUserExist._id,
       email: isUserExist.email,

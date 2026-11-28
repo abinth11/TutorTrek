@@ -201,7 +201,7 @@ const DiscussionListEl: React.FC<Props> = ({
     try {
       setIsLoading(true);
       const response = await replyDiscussions(_id, {
-        studentId: studentDetails?._id,
+        studentId: studentId ?? "",
         message: replyText,
       });
       setUpdated(!updated);
@@ -211,10 +211,9 @@ const DiscussionListEl: React.FC<Props> = ({
       setReplyText("");
       setIsInputEmpty(true);
       setIsReply(false);
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 2000);
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       toast.error("Something went wrong", {
         position: toast.POSITION.BOTTOM_RIGHT,
       });

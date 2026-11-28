@@ -33,6 +33,15 @@ export const editCourseU = async (
     );
   }
   const oldCourse = await courseDbRepository.getCourseById(courseId);
+  if (!oldCourse) {
+    throw new AppError('Course not found', HttpStatusCodes.NOT_FOUND);
+  }
+  if (oldCourse.instructorId.toString() !== instructorId) {
+    throw new AppError(
+      'You are not authorized to edit this course',
+      HttpStatusCodes.FORBIDDEN
+    );
+  }
 
   if (files && files.length > 0) {
     const uploadPromises = files.map(async (file) => {

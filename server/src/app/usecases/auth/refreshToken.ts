@@ -28,16 +28,25 @@ export const refreshTokenU = async (
       HttpStatusCodes.UNAUTHORIZED
     );
   }
-  const decoded = authService.decodeToken(existingToken.token)
+  let decoded: any;
+  try {
+    decoded = authService.verifyRefreshToken(existingToken.token);
+  } catch {
+    throw new AppError(
+      'Invalid or expired refresh token',
+      HttpStatusCodes.UNAUTHORIZED
+    );
+  }
   const payload = {
-    Id: '',
-    email: '',
-    role: ''
+    Id: decoded?.payload?.Id || '',
+    email: decoded?.payload?.email || '',
+    role: decoded?.payload?.role || ''
   };
-  if(decoded){
-    payload.Id=decoded?.payload?.Id
-    payload.email=decoded.payload?.email
-    payload.role=decoded?.payload?.role
+  if (!payload.Id || !payload.role) {
+    throw new AppError(
+      'Invalid refresh token payload',
+      HttpStatusCodes.UNAUTHORIZED
+    );
   }
   const accessToken = authService.generateToken(payload);
 

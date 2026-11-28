@@ -59,7 +59,7 @@ export const updateProfileU = async (
   if (!id) {
     throw new AppError('Invalid student', HttpStatusCodes.BAD_REQUEST);
   }
-  if (Object.keys(studentInfo).length === 0) {
+  if (Object.keys(studentInfo).length === 0 && !profilePic) {
     throw new AppError(
       'At least update a single field',
       HttpStatusCodes.BAD_REQUEST

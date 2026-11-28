@@ -2,17 +2,28 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
 import decodeJwtToken from "../../utils/decode";
 
-const accessToken = localStorage.getItem("accessToken")
-const refreshToken = localStorage.getItem('refreshToken')
-const decodedToken = decodeJwtToken(accessToken??"");
+const readStoredToken = (key: "accessToken" | "refreshToken"): string => {
+  const raw = localStorage.getItem(key);
+  if (!raw) return "";
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed?.[key] || "";
+  } catch {
+    return raw;
+  }
+};
+
+const accessToken = readStoredToken("accessToken");
+const refreshToken = readStoredToken("refreshToken");
+const decodedToken = accessToken ? decodeJwtToken(accessToken) : null;
 
 const initialState = {
   data: {
-    accessToken:accessToken,
+    accessToken,
     refreshToken,
   },
-  isLoggedIn: accessToken ? true : false,
-  userType:decodedToken?.payload?.role
+  isLoggedIn: Boolean(accessToken),
+  userType: decodedToken?.payload?.role || "",
 };
 
 const authSlice = createSlice({
@@ -59,14 +70,11 @@ export const { setToken, clearToken } = authSlice.actions;
 
 export const selectAuth = (state: RootState) => state.auth.data;
 
-export const selectAccessToken = (state:RootState)=> {
-  const accessTokenString: string | null = state.auth.data.accessToken;
-  const accessToken = JSON.parse(accessTokenString ?? "")?.accessToken || "";
-  return accessToken;
-}
-export const selectIsLoggedIn = () => {
-  const  accessToken = localStorage.getItem("accessToken");
-  return accessToken ? true : false;
+export const selectAccessToken = (state: RootState) => {
+  return state.auth.data.accessToken || "";
+};
+export const selectIsLoggedIn = (state: RootState) => {
+  return state.auth.isLoggedIn;
 };
 
 export const selectUserType = (state:RootState)=>state.auth.userType

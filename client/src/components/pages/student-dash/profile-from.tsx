@@ -87,6 +87,7 @@ const ProfileForm:React.FC<Props> = ({editMode,setEditMode}) => {
   };
 
   const formik = useFormik({
+    enableReinitialize: true,
     initialValues: {
       email: studentInfo?.email || "",
       firstName: studentInfo?.firstName || "",

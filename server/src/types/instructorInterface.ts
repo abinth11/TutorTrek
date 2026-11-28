@@ -8,7 +8,8 @@ export interface InstructorInterface {
     };
     email: string;
     mobile:number;
-    qualifications:string;
+    qualification?:string;
+    qualifications?:string;
     subjects:string;
     experience:string;
     skills:string;
@@ -24,6 +25,7 @@ export interface Certificate {
 export interface SavedInstructorInterface extends InstructorInterface {
     _id:string;
     isVerified:boolean;
+    isBlocked?:boolean;
     dateJoined:Date;
     coursesCreated:Array<String>
     profileUrl:string;

@@ -9,6 +9,9 @@ export const authServiceInterface = (service: AuthServiceReturn) => {
 
   const verifyPassword = (token: string) => service.verifyToken(token);
 
+  const verifyRefreshToken = (token: string) =>
+    service.verifyRefreshToken(token);
+
   const generateToken = (payload: JwtPayload) => service.generateToken(payload);
 
   const generateRefreshToken = (payload: JwtPayload) =>
@@ -23,6 +26,7 @@ export const authServiceInterface = (service: AuthServiceReturn) => {
     hashPassword,
     comparePassword,
     verifyPassword,
+    verifyRefreshToken,
     generateToken,
     generateRefreshToken,
     decodedTokenAndReturnExpireDate,

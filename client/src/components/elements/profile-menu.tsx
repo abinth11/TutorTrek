@@ -18,7 +18,7 @@ import { clearToken } from "../../redux/reducers/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { USER_AVATAR } from "../../constants/common";
-import { selectStudent } from "../../redux/reducers/studentSlice";
+import { clearDetails, selectStudent } from "../../redux/reducers/studentSlice";
 import LogoutConfirmationModal from "./student-logout-modal";
 
 const profileMenuItems = [
@@ -73,10 +73,11 @@ export default function ProfileMenu() {
   };
 
   const handleLogout = () => {
-    setTimeout(()=>{
+    setTimeout(() => {
       dispatch(clearToken());
+      dispatch(clearDetails());
       navigate("/");
-    },2000)
+    }, 500);
   };
   
 

@@ -4,9 +4,13 @@ import { CreateLessonInterface } from '../../../types/lesson';
 import { CloudServiceInterface } from '@src/app/services/cloudServiceInterface';
 import { QuizDbInterface } from '@src/app/repositories/quizDbRepository';
 import { LessonDbRepositoryInterface } from '@src/app/repositories/lessonDbRepository';
+import { CourseDbRepositoryInterface } from '../../repositories/courseDbRepository';
 import * as ffprobePath from 'ffprobe-static';
 import ffmpeg from 'fluent-ffmpeg';
 import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import crypto from 'crypto';
 
 export const addLessonsU = async (
   media: Express.Multer.File[] | undefined,
@@ -15,7 +19,8 @@ export const addLessonsU = async (
   lesson: CreateLessonInterface,
   lessonDbRepository: ReturnType<LessonDbRepositoryInterface>,
   cloudService: ReturnType<CloudServiceInterface>,
-  quizDbRepository: ReturnType<QuizDbInterface>
+  quizDbRepository: ReturnType<QuizDbInterface>,
+  courseDbRepository: ReturnType<CourseDbRepositoryInterface>
 ) => {
   if (!courseId) {
     throw new AppError(
@@ -35,9 +40,24 @@ export const addLessonsU = async (
     throw new AppError('Data is not provided', HttpStatusCodes.BAD_REQUEST);
   }
 
-  if (media) {
-    const videoFile = media[0];
-    const tempFilePath = './temp_video.mp4';
+  const course = await courseDbRepository.getCourseById(courseId);
+  if (!course) {
+    throw new AppError('Course not found', HttpStatusCodes.NOT_FOUND);
+  }
+  if (course.instructorId.toString() !== instructorId) {
+    throw new AppError(
+      'You are not authorized to add lessons to this course',
+      HttpStatusCodes.FORBIDDEN
+    );
+  }
+
+  if (media && media.length > 0) {
+    const videoFile =
+      media.find((f) => f.mimetype?.startsWith('video/')) || media[0];
+    const tempFilePath = path.join(
+      os.tmpdir(),
+      `tutortrek-${crypto.randomUUID()}.mp4`
+    );
     fs.writeFileSync(tempFilePath, videoFile.buffer);
 
     const getVideoDuration = () =>
@@ -45,27 +65,31 @@ export const addLessonsU = async (
         ffmpeg(tempFilePath)
           .setFfprobePath(ffprobePath.path)
           .ffprobe((err: Error | null, data: any) => {
-            fs.unlinkSync(tempFilePath);
+            try {
+              if (fs.existsSync(tempFilePath)) fs.unlinkSync(tempFilePath);
+            } catch {
+              // ignore cleanup errors
+            }
 
             if (err) {
               console.error('Error while probing the video:', err);
-              reject(err);
+              return reject(err);
             }
 
-            const duration: string = data.format.duration;
+            const duration: string = String(data?.format?.duration ?? 0);
             resolve(duration);
           });
       });
 
     try {
       const videoDuration = await getVideoDuration();
-      lesson.duration = parseFloat(videoDuration);
+      lesson.duration = parseFloat(videoDuration) || 0;
     } catch (error) {
       console.error('Error while getting video duration:', error);
     }
   }
 
-  if (media) {
+  if (media && media.length > 0) {
     lesson.media = await Promise.all(
       media.map(async (files) => await cloudService.upload(files))
     );

@@ -17,7 +17,7 @@ export const instructorRepoMongoDb = () => {
 
   const getInstructorRequests = async () => {
     const instructors: SavedInstructorInterface[] | null =
-      await Instructor.find({ isVerified: false });
+      await Instructor.find({ isVerified: false }).select('-password');
     return instructors;
   };
 
@@ -44,7 +44,6 @@ export const instructorRepoMongoDb = () => {
     reason: string
   ) => {
     const options = {
-      upsert: true,
       new: true
     };
 
@@ -62,7 +61,7 @@ export const instructorRepoMongoDb = () => {
 
   const getAllInstructors = async () => {
     const instructors: SavedInstructorInterface[] | null =
-      await Instructor.find({});
+      await Instructor.find({}).select('-password');
     return instructors;
   };
 
@@ -91,7 +90,9 @@ export const instructorRepoMongoDb = () => {
   };
 
   const getBlockedInstructors = async () => {
-    const blockedInstructors = await Instructor.find({ isBlocked: true });
+    const blockedInstructors = await Instructor.find({ isBlocked: true }).select(
+      '-password'
+    );
     return blockedInstructors;
   };
 

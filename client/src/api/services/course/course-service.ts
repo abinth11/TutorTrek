@@ -89,7 +89,9 @@ export const searchCourseService = async (
   filterQuery: string
 ) => {
   const response = await api.get(
-    `${CONFIG_KEYS.API_BASE_URL}/${endpoint}?search=${searchQuery}&filter=${filterQuery}`
+    `${CONFIG_KEYS.API_BASE_URL}/${endpoint}?search=${encodeURIComponent(
+      searchQuery
+    )}&filter=${encodeURIComponent(filterQuery)}`
   );
   return response.data;
 };

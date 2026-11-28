@@ -10,7 +10,11 @@ import InstructorHeader from "./components/pages/instructors/instructor-header";
 import useIsOnline from "./hooks/useOnline";
 import YouAreOffline from "./components/common/you-are-offline";
 import StudentFooter from "./components/partials/student-footer";
-import { selectIsLoggedIn, selectUserType } from "./redux/reducers/authSlice";
+import {
+  clearToken,
+  selectIsLoggedIn,
+  selectUserType,
+} from "./redux/reducers/authSlice";
 import { selectIsFooterVisible } from "./redux/reducers/helperSlice";
 import { fetchStudentData } from "./redux/reducers/studentSlice";
 import SessionExpired from "./components/common/session-expired-modal";
@@ -37,6 +41,7 @@ export const Student: React.FC = () => {
   // Listen for the "sessionExpired" event from the interceptor
   useEffect(() => {
     const handleSessionExpired = () => {
+      dispatch(clearToken());
       setShowSessionExpired(true);
     };
 
@@ -46,7 +51,7 @@ export const Student: React.FC = () => {
     return () => {
       window.removeEventListener("sessionExpired", handleSessionExpired);
     };
-  }, []);
+  }, [dispatch]);
 
   const headerClassName = `bg-gray-100 ${
     isHeaderVisible
@@ -58,7 +63,7 @@ export const Student: React.FC = () => {
     if (isLoggedIn && user === "student") {
       dispatch(fetchStudentData());
     }
-  }, [dispatch]);
+  }, [dispatch, isLoggedIn, user]);
 
   return (
     <>
@@ -98,8 +103,20 @@ export const Instructor: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchInstructor();
-  }, []);
+    const handleSessionExpired = () => {
+      dispatch(clearToken());
+    };
+    window.addEventListener("sessionExpired", handleSessionExpired);
+    return () => {
+      window.removeEventListener("sessionExpired", handleSessionExpired);
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (isLoggedIn && user === "instructor") {
+      fetchInstructor();
+    }
+  }, [isLoggedIn, user]);
 
   return (
     <>
@@ -136,6 +153,18 @@ export const Admin: React.FC = () => {
   const isAdminLoggedIn = useSelector(selectIsLoggedIn);
   const user = useSelector(selectUserType);
   const isOnline = useIsOnline();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      dispatch(clearToken());
+    };
+    window.addEventListener("sessionExpired", handleSessionExpired);
+    return () => {
+      window.removeEventListener("sessionExpired", handleSessionExpired);
+    };
+  }, [dispatch]);
+
   return (
     <>
       {isOnline ? (

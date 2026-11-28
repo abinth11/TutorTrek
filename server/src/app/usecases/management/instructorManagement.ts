@@ -139,8 +139,8 @@ export const getInstructorByIdUseCase = async (
     throw new AppError('Invalid instructor id', HttpStatusCodes.BAD_REQUEST);
   }
   const instructor = await instructorRepository.getInstructorById(instructorId);
-  if (instructor?.profilePic.key) {
-    const profilePic = await cloudService.getFile(instructor?.profilePic.key);
+  if (instructor?.profilePic?.key) {
+    const profilePic = await cloudService.getFile(instructor.profilePic.key);
     instructor.profileUrl = profilePic;
   }
   if (instructor) {

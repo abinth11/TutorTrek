@@ -40,12 +40,9 @@ services:
       # retries: 5
       
   redis:
-    image: redis:latest
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-      - REDIS_DISABLE_COMMANDS=FLUSHDB,FLUSHALL
+    image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - ./.db:/data
     restart: always
@@ -72,11 +69,10 @@ services:
     image: certbot/certbot
     volumes:
       - ./letsencrypt:/etc/letsencrypt
-      - ./certbot-config:/etc/letsencrypt
       - ./client/build:/usr/share/nginx/html
     depends_on:
       - nginx
-    command: certonly --webroot --webroot-path=/usr/share/nginx/html --email abinth250@gmail.com --agree-tos --no-eff-email -d tutortrek.online --force-renewal
+    command: certonly --webroot --webroot-path=/usr/share/nginx/html --email abinth250@gmail.com --agree-tos --no-eff-email -d tutortrek.online
     networks:
       - tutortrek_connection_network
 

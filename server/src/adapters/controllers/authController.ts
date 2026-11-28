@@ -56,7 +56,17 @@ const authController = (
 
   //? STUDENT
   const registerStudent = asyncHandler(async (req: Request, res: Response) => {
-    const student: StudentRegisterInterface = req.body;
+    const { firstName, lastName, email, mobile, password, interests } =
+      req.body;
+    const student: StudentRegisterInterface = {
+      firstName,
+      lastName,
+      email,
+      mobile,
+      password,
+      interests,
+      isGoogleUser: false
+    };
     const { accessToken, refreshToken } = await studentRegister(
       student,
       dbRepositoryUser,
@@ -109,7 +119,32 @@ const authController = (
   const registerInstructor = asyncHandler(
     async (req: Request, res: Response) => {
       const files: Express.Multer.File[] = req.files as Express.Multer.File[];
-      const instructor: InstructorInterface = req.body;
+      const {
+        firstName,
+        lastName,
+        email,
+        mobile,
+        qualification,
+        subjects,
+        experience,
+        skills,
+        about,
+        password
+      } = req.body;
+      const instructor: InstructorInterface = {
+        firstName,
+        lastName,
+        email,
+        mobile,
+        qualification,
+        subjects,
+        experience,
+        skills,
+        about,
+        password,
+        profilePic: { name: '' },
+        certificates: []
+      };
       await instructorRegister(
         instructor,
         files,

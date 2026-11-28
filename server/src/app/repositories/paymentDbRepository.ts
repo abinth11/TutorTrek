@@ -7,6 +7,9 @@ export const paymentInterface = (
   const savePayment = async (paymentInfo: PaymentInfo) =>
     await repository.savePaymentInfo(paymentInfo);
 
+  const getPaymentByPaymentId = async (paymentId: string) =>
+    await repository.getPaymentByPaymentId(paymentId);
+
   const getMonthlyRevenue = async () => await repository.getMonthlyRevenue();
 
   const getRevenueForEachMonth = async ()=> await repository.getRevenueForEachMonth()
@@ -15,6 +18,7 @@ export const paymentInterface = (
 
   return {
     savePayment,
+    getPaymentByPaymentId,
     getMonthlyRevenue,
     getRevenueForEachMonth,
     getCoursesEnrolledPerMonth

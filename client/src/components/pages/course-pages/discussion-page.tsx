@@ -53,10 +53,10 @@ const Discussion: React.FC<{ lessonId: string }> = ({ lessonId }) => {
     }
   };
   useEffect(() => {
-    if(lessonId){
+    if (lessonId) {
       fetchDiscussions(lessonId);
     }
-  }, [updated]);
+  }, [lessonId, updated]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDiscussionText(e.target.value);
