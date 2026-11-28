@@ -2,33 +2,37 @@ import React, { useState } from "react";
 import { Card, Typography, List, Button } from "@material-tailwind/react";
 import {
   PresentationChartBarIcon,
-  Cog6ToothIcon,
   PowerIcon,
 } from "@heroicons/react/24/solid";
 import {
   AcademicCapIcon,
   UserGroupIcon,
   BookOpenIcon,
-  Square3Stack3DIcon,
 } from "@heroicons/react/24/outline";
 import { APP_LOGO } from "../../../constants/common";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { clearToken } from "../../../redux/reducers/authSlice";
 
 export function AdminSideNav() {
-  const [selected, setSelected] = useState("Dashboard"); // Set the default selected item here
+  const [selected, setSelected] = useState("Dashboard");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const navItems = [
     { icon: PresentationChartBarIcon, label: "Dashboard", path: "" },
     { icon: AcademicCapIcon, label: "Instructors", path: "instructors" },
     { icon: UserGroupIcon, label: "Students", path: "students" },
     { icon: BookOpenIcon, label: "Categories", path: "categories" },
-    { icon: Square3Stack3DIcon, label: "Courses", path: "courses" },
-    { icon: Cog6ToothIcon, label: "Settings", path: "settings" },
-    { icon: PowerIcon, label: "Log Out", path: "" },
   ];
 
   const handleNavItemSelect = (val: string) => {
     setSelected(val);
-  };  
+  };
+
+  const handleLogout = () => {
+    dispatch(clearToken());
+    navigate("/admin/login");
+  };
 
   return (
     <Card className="h-[calc(100vh-1rem)] w-full max-w-[20rem] p-4 m-3 shadow-xl shadow-blue-gray-900/5">
@@ -62,6 +66,13 @@ export function AdminSideNav() {
             )}
           </Link>
         ))}
+        <li
+          className="cursor-pointer font-semibold text-xs uppercase flex items-center gap-2 p-2.5 m-1 rounded-lg text-red-600 hover:bg-red-50"
+          onClick={handleLogout}
+        >
+          <PowerIcon className="h-6 w-6" />
+          Log Out
+        </li>
       </List>
     </Card>
   );
