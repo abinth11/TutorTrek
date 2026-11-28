@@ -1,4 +1,5 @@
 import React from "react";
+import BrandLogo from "../../common/brand-logo";
 import {
   Navbar,
   Typography,
@@ -155,10 +156,10 @@ export default function InstructorHeader() {
       <div className="relative mx-auto flex items-center text-blue-gray-900">
         <Typography
           as="a"
-          href="#"
-          className="mr-4 ml-2 cursor-pointer py-1.5 font-semibold text-2xl"
+          href="/instructors"
+          className="mr-4 ml-2 cursor-pointer py-1.5 inline-flex items-center"
         >
-          TutorTrek
+          <BrandLogo size="sm" />
         </Typography>
         <div className="absolute top-2/4 left-2/4 hidden -translate-x-2/4 -translate-y-2/4 lg:block">
           <NavList />

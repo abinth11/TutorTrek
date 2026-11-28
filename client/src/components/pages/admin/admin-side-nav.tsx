@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Typography, List, Button } from "@material-tailwind/react";
+import { Card, List, Button } from "@material-tailwind/react";
 import {
   PresentationChartBarIcon,
   PowerIcon,
@@ -9,7 +9,7 @@ import {
   UserGroupIcon,
   BookOpenIcon,
 } from "@heroicons/react/24/outline";
-import { APP_LOGO } from "../../../constants/common";
+import BrandLogo from "../../common/brand-logo";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { clearToken } from "../../../redux/reducers/authSlice";
@@ -36,11 +36,8 @@ export function AdminSideNav() {
 
   return (
     <Card className="h-[calc(100vh-1rem)] w-full max-w-[20rem] p-4 m-3 shadow-xl shadow-blue-gray-900/5">
-      <div className="mb-2 flex items-center gap-4 p-4">
-        <img src={APP_LOGO} alt="brand" className="h-8 w-8" />
-        <Typography variant="h5" color="blue-gray">
-          TutorTrek
-        </Typography>
+      <div className="mb-2 flex items-center p-4">
+        <BrandLogo size="md" />
       </div>
       <List>
         {navItems.map((item, index) => (
