@@ -1,38 +1,40 @@
 # Build stage
-FROM node:16-alpine as build
+FROM node:20-alpine AS build
 
-# Set the working directory inside the container
 WORKDIR /usr/src/reactapp
 
 RUN chown -R node:node /usr/src/reactapp
 
 USER node
 
-COPY *.json ./
+ARG REACT_APP_API_BASE_URL
+ARG REACT_APP_CLIENT_ID
+ARG REACT_APP_REDIRECT_URI
+ARG REACT_APP_STRIPE_PUBLISHABLE_KEY
 
-COPY  yarn.lock ./
+ENV REACT_APP_API_BASE_URL=$REACT_APP_API_BASE_URL
+ENV REACT_APP_CLIENT_ID=$REACT_APP_CLIENT_ID
+ENV REACT_APP_REDIRECT_URI=$REACT_APP_REDIRECT_URI
+ENV REACT_APP_STRIPE_PUBLISHABLE_KEY=$REACT_APP_STRIPE_PUBLISHABLE_KEY
+
+COPY --chown=node:node package.json tsconfig.json tailwind.config.js postcss.config.js yarn.lock ./
 
 RUN yarn install --frozen-lockfile
 
-COPY src src
-
-COPY public public
+COPY --chown=node:node src src
+COPY --chown=node:node public public
 
 RUN yarn run build
-
-# List the contents of the build directory for verification
-# RUN ls -l /usr/src/reactapp/build
 
 # Production stage
 FROM nginx:alpine
 
-# Remove the default nginx configuration
 RUN rm -rf /usr/share/nginx/html/*
 
-# Copy the built React app from the build stage
 COPY --from=build /usr/src/reactapp/build /usr/share/nginx/html
+
+RUN printf 'server {\n  listen 80;\n  root /usr/share/nginx/html;\n  index index.html;\n  location / {\n    try_files $uri /index.html;\n  }\n}\n' > /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
-# Start nginx server
 CMD ["nginx", "-g", "daemon off;"]
