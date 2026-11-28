@@ -1,17 +1,23 @@
-import { useEffect, useState } from 'react';
-const useIsOnline = () => {
+import { useEffect, useState } from "react";
 
-  const [isOnline, setIsOnline] = useState(true);
-const handleOnline = () => {setIsOnline(true)};
-const handleOffline = () =>{ setIsOnline(false)};
+const useIsOnline = () => {
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+
   useEffect(() => {
-    window.addEventListener('offline', handleOffline);
-    window.addEventListener('online', handleOnline);
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
     };
-  });
+  }, []);
+
   return isOnline;
 };
+
 export default useIsOnline;

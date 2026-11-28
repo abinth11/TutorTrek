@@ -12,7 +12,7 @@ import Modal from "react-modal";
 import { Document, Page, pdfjs } from "react-pdf";
 import { AiOutlineClose } from "react-icons/ai";
 import { editCourse } from "../../../api/endpoints/course/course";
-pdfjs.GlobalWorkerOptions.workerSrc = "/path/to/pdf.worker.js";
+pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
 
 interface InitialValType {
   title: string;
@@ -478,7 +478,7 @@ const EditCourse: React.FC = () => {
                 onRequestClose={toggleGuidelinesModal}
                 contentLabel='Guidelines PDF Modal'
               >
-                {guidelines && (
+                {(guidelines || course?.guidelinesUrl) && (
                   <Document
                     file={
                       guidelines

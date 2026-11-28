@@ -20,7 +20,7 @@ const MyCourses: React.FC = (props: Props) => {
       }, 1000);
     } catch (error: any) {
       setLoading(false);
-      toast.success(error?.data?.message, {
+      toast.error(error?.data?.message || "Failed to load courses", {
         position: toast.POSITION.BOTTOM_RIGHT,
       });
     }

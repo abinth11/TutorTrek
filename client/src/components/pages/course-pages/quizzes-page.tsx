@@ -79,7 +79,7 @@ const Quizzes: React.FC<{ lessonId: string | undefined }> = ({ lessonId }) => {
     );
   }
 
-  if (currentQuestionIndex === quizzes?.length) {
+  if (quizzes && quizzes.length > 0 && currentQuestionIndex === quizzes.length) {
     return (
       <div className='flex flex-col items-center justify-center h-auto mb-5'>
         <div>
@@ -134,8 +134,9 @@ const Quizzes: React.FC<{ lessonId: string | undefined }> = ({ lessonId }) => {
             </ul>
             {selectedOptionId && (
               <button
+                disabled={nextClicked}
                 onClick={handleNextQuestion}
-                className='bg-blue-500 text-white py-2 px-4 mt-6 rounded-lg hover:bg-blue-600 transition-colors duration-200'
+                className='bg-blue-500 text-white py-2 px-4 mt-6 rounded-lg hover:bg-blue-600 disabled:opacity-50 transition-colors duration-200'
               >
                 Next
               </button>

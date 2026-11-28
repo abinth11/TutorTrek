@@ -10,9 +10,10 @@ import { getLessonsByCourse } from "../../../api/endpoints/course/lesson";
 import { ApiResponseLesson } from "../../../api/types/apiResponses/ap-response-lesson";
 import { Media } from "../../../api/types/apiResponses/ap-response-lesson";
 import { BiVideo } from "react-icons/bi";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { selectStudentId } from "../../../redux/reducers/studentSlice";
-import { selectCourse } from "redux/reducers/courseSlice";
+import { selectCourse, setCourse } from "redux/reducers/courseSlice";
+import { getIndividualCourse } from "../../../api/endpoints/course/course";
 import ShimmerEffectWatchLessons from "../../shimmer/watch-lessons-shimmer";
 import ShimmerVideoPlayer from "../../shimmer/shimmer-video-player";
 
@@ -28,16 +29,17 @@ const WatchLessons: React.FC = () => {
   const [currentLessonId, setCurrentLessonId] = useState<string | undefined>(
     lessonId
   );
+  const dispatch = useDispatch();
   const studentId = useSelector(selectStudentId);
   const currentCourse = useSelector(selectCourse);
   const { courseId } = useParams();
   let isCoursePurchased = false;
 
   if (currentCourse) {
-    isCoursePurchased = currentCourse.coursesEnrolled.includes(studentId);
+    isCoursePurchased = !currentCourse.isPaid
+      ? true
+      : Boolean(studentId && currentCourse.coursesEnrolled?.includes(studentId));
   }
-  console.log(currentCourse)
-  console.log(currentCourse?.introduction.key)
 
   const handleItemClick = (index: number) => {
     setSelectedItemIndex(index);
@@ -86,13 +88,23 @@ const WatchLessons: React.FC = () => {
     window.scrollTo(0, 0);
     // Hide the browser's scroll bar on component mount
     document.body.style.overflow = "hidden";
-    courseId && fetchLessonsByCourse(courseId);
-    // fetchVideoUrl()
+    if (courseId) {
+      fetchLessonsByCourse(courseId);
+      if (!currentCourse || currentCourse._id !== courseId) {
+        getIndividualCourse(courseId)
+          .then((res) => {
+            if (res?.data?.data) {
+              dispatch(setCourse({ course: res.data.data }));
+            }
+          })
+          .catch(() => {});
+      }
+    }
     return () => {
       // Restore the browser's scroll bar on component unmount
       document.body.style.overflow = "auto";
     };
-  }, []);
+  }, [courseId]);
 
   let content = null;
 
@@ -101,7 +113,7 @@ const WatchLessons: React.FC = () => {
   } else if (selectedItemIndex === 1) {
     content = <Discussion lessonId={currentLessonId ?? ""} />;
   } else {
-    content = <Quizzes lessonId={lessonId} />;
+    content = <Quizzes lessonId={currentLessonId} />;
   }
   if (isLoadingAllLessons && isLoadingLesson) {
     return <ShimmerEffectWatchLessons />;
@@ -115,8 +127,8 @@ const WatchLessons: React.FC = () => {
           <div className='h-3/4'>
             <VideoPlayer
               videoKey={videoKey}
-              isCoursePurchased={currentCourse && currentCourse.isPaid ? isCoursePurchased : true}
-              />
+              isCoursePurchased={isCoursePurchased}
+            />
           </div>
           <div className=''>
             <ul className='flex p-3'>

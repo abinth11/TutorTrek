@@ -22,23 +22,32 @@ const useApiData = <T>(apiCall: (...args: any[]) => Promise<T>, ...args: any[]):
   };
 
   useEffect(() => {
-    let timerId:any;
+    let isMounted = true;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
     const fetchData = async (): Promise<void> => {
       setIsLoading(true);
+      setIsError(false);
+      setError(null);
       try {
         const response = await apiCall(...args);
-        setData(response);
-      } catch (error: any) {
-        setIsError(true);
-        setError(error);
+        if (isMounted) setData(response);
+      } catch (err: any) {
+        if (isMounted) {
+          setIsError(true);
+          setError(err);
+        }
       }
-      timerId = setTimeout(()=>{
-        setIsLoading(false);
-      },2000)
+      timerId = setTimeout(() => {
+        if (isMounted) setIsLoading(false);
+      }, 2000);
     };
 
     fetchData();
-  }, [refreshFlag, ...args]); // Include the refreshFlag and args in the dependency array
+    return () => {
+      isMounted = false;
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [refreshFlag, ...args]);
 
   return {
     data,

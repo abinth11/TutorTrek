@@ -12,7 +12,8 @@ const useSearch = (
       const delay = 300; // Debounce delay in milliseconds
       const debounceSearch = debounce(() => {
         if (query.trim() !== "") {
-          const regex = new RegExp(query, "i"); // Case-insensitive regex matching
+          const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const regex = new RegExp(escaped, "i"); // Case-insensitive regex matching
           const filteredResults = data.filter((item) => {
             // Modify this condition according to your search criteria
             return regex.test(item.title);

@@ -25,26 +25,32 @@ const PaymentFrom: React.FC = () => {
 
     setIsProcessing(true);
 
-    const { error, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        // Make sure to change this to your payment completion page
-        return_url: `${window.location.origin}/course/${courseId}`,
-      },
-      redirect: "if_required",
-    });
+    try {
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/courses/${courseId}`,
+        },
+        redirect: "if_required",
+      });
 
-    if (error) {
-      setMessage(error.message ?? "Something went wrong");
-    } else if (paymentIntent && paymentIntent.status === "succeeded") {
-      setMessage("Payment status:" + paymentIntent.status);
-      await enrollStudent(courseId ?? "", paymentIntent);
-      setOpen(true);
-    } else {
-      setMessage("An unexpected error occurred.");
+      if (error) {
+        setMessage(error.message ?? "Something went wrong");
+      } else if (paymentIntent && paymentIntent.status === "succeeded") {
+        setMessage("Payment status: " + paymentIntent.status);
+        await enrollStudent(courseId ?? "", paymentIntent);
+        setOpen(true);
+      } else {
+        setMessage("An unexpected error occurred.");
+      }
+    } catch (err: any) {
+      setMessage(
+        err?.data?.message ||
+          "Payment succeeded, but enrollment failed. Please contact support."
+      );
+    } finally {
+      setIsProcessing(false);
     }
-
-    setIsProcessing(false);
   };
 
   return (
@@ -71,7 +77,7 @@ const PaymentFrom: React.FC = () => {
         {message && (
           <div
             id='payment-message'
-            className='hidden bg-blue-900 text-green-500 p-4 m-4 rounded-lg text-sm'
+            className='bg-blue-900 text-white p-4 m-4 rounded-lg text-sm'
           >
             {message}
           </div>
